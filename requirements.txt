@@ -1,0 +1,2 @@
+# Python 3.9；模型 API 和 SQLite 使用 Python 标准库。
+streamlit==1.50.0

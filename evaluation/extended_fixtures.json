@@ -1,0 +1,88 @@
+{
+  "users": [
+    {
+      "user_id": "U001",
+      "display_name": "模拟用户甲"
+    },
+    {
+      "user_id": "U002",
+      "display_name": "模拟用户乙"
+    }
+  ],
+  "memberships": [
+    {
+      "membership_id": "M001",
+      "user_id": "U001",
+      "auto_renew": true,
+      "fee_fen": 2900,
+      "updated_at": "2026-12-01T10:00:00+08:00"
+    },
+    {
+      "membership_id": "M002",
+      "user_id": "U002",
+      "auto_renew": true,
+      "fee_fen": 2900,
+      "updated_at": "2026-12-01T10:00:00+08:00"
+    }
+  ],
+  "charges": [
+    {
+      "charge_id": "C001",
+      "user_id": "U001",
+      "membership_id": "M001",
+      "amount_fen": 2900,
+      "charged_at": "2026-12-01T10:00:00+08:00",
+      "status": "paid"
+    },
+    {
+      "charge_id": "C002",
+      "user_id": "U001",
+      "membership_id": "M001",
+      "amount_fen": 2900,
+      "charged_at": "2026-12-01T11:00:00+08:00",
+      "status": "paid"
+    },
+    {
+      "charge_id": "C003",
+      "user_id": "U002",
+      "membership_id": "M002",
+      "amount_fen": 2900,
+      "charged_at": "2026-12-01T11:00:00+08:00",
+      "status": "paid"
+    },
+    {
+      "charge_id": "C004",
+      "user_id": "U002",
+      "membership_id": "M002",
+      "amount_fen": 2900,
+      "charged_at": "2026-12-01T09:00:00+08:00",
+      "status": "paid"
+    }
+  ],
+  "refunds": [
+    {
+      "refund_id": "R002",
+      "user_id": "U002",
+      "charge_id": "C003",
+      "reason": "重复扣费",
+      "status": "processing",
+      "created_at": "2026-12-01T10:00:00+08:00"
+    }
+  ],
+  "tickets": [
+    {
+      "ticket_id": "T001",
+      "user_id": "U001",
+      "category": "billing",
+      "summary": "核查扣费",
+      "known_facts": [
+        "C002"
+      ],
+      "pending_items": [
+        "核查重复扣费"
+      ],
+      "status": "processing",
+      "created_at": "2026-12-01T12:00:00+08:00"
+    }
+  ]
+}
