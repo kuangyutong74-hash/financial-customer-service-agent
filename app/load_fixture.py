@@ -4,6 +4,8 @@ import argparse
 import json
 from pathlib import Path
 
+from app.membership import membership_defaults
+
 from app.db import (
     DB_PATH,
     PROJECT_ROOT,
@@ -65,6 +67,13 @@ def load_fixture(fixture, db_path):
                             value = json.dumps(value, ensure_ascii=False)
                         values.append(value)
                     connection.execute(sql, values)
+                    if table == "memberships":
+                        details = membership_defaults(record)
+                        connection.execute("""
+                            UPDATE memberships SET plan_id=?, period_start=?, period_end=?, reports_used=?
+                            WHERE membership_id=?
+                        """, (details["plan_id"], details["period_start"], details["period_end"],
+                              details["reports_used"], record["membership_id"]))
 
             # 外键检查存在性，这里补充检查记录间的用户归属一致性。
             invalid = connection.execute("""

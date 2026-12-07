@@ -1,0 +1,10 @@
+{
+  "run_id": "5f11636c-110c-4eeb-b160-7d6e67fbcf60",
+  "completed": 20,
+  "planned": 20,
+  "auto_passed": 20,
+  "auto_failed": 0,
+  "fully_passed": 0,
+  "manual_pending": 20,
+  "note": "自动检查通过不等于任务最终通过，人工未评分项不能计为成功。"
+}

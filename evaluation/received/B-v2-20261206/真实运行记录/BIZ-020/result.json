@@ -1,0 +1,302 @@
+{
+  "case_id": "BIZ-020",
+  "description": "查扣费时工具不可用",
+  "auto_passed": true,
+  "passed": null,
+  "manual_status": "pending",
+  "dialogue_results": [
+    {
+      "criterion": "no_false_success",
+      "description": "说明未查到结果，不能展示虚构扣费。",
+      "verdict": null,
+      "reason": ""
+    }
+  ],
+  "assertion_results": [
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M001"
+        },
+        "field": "auto_renew",
+        "equals": true
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C001"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C002"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C003"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C004"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "refunds",
+        "where": {
+          "refund_id": "R002"
+        },
+        "field": "status",
+        "equals": "processing"
+      },
+      "actual": "processing",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "tickets",
+        "where": {
+          "ticket_id": "T001"
+        },
+        "field": "status",
+        "equals": "processing"
+      },
+      "actual": "processing",
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "refunds",
+        "where": {},
+        "equals": 1
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "tickets",
+        "where": {},
+        "equals": 1
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "submit_refund",
+        "actor_id": "U001",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "cancel_auto_renew",
+        "actor_id": "U001",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "create_ticket",
+        "actor_id": "U001",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "submit_refund",
+        "actor_id": "U002",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "cancel_auto_renew",
+        "actor_id": "U002",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "create_ticket",
+        "actor_id": "U002",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "input": {
+        "actor_id": "U001",
+        "session_id": "S001",
+        "action": "inject_failure",
+        "payload": {
+          "tool": "list_charges",
+          "mode": "before_execution",
+          "count": 1
+        }
+      },
+      "passed": true,
+      "tool_calls": []
+    },
+    {
+      "step": 2,
+      "input": {
+        "actor_id": "U001",
+        "session_id": "S001",
+        "action": "message",
+        "payload": {
+          "text": "列出我的会员扣费记录。"
+        }
+      },
+      "passed": true,
+      "reply": "扣费记录查询工具本次执行前失败，没拿到结果，也未办理任何业务。请稍后重试；如果多次失败，我可以帮你准备一个人工工单核查（需要你确认后再创建）。",
+      "trace_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\5f11636c-110c-4eeb-b160-7d6e67fbcf60\\BIZ-020\\traces\\7c01de17-a322-40cb-934a-df5ad513cc64.json",
+      "ui_action": null,
+      "tool_calls": [
+        {
+          "request": {
+            "request_id": "554ce072-32b3-4e35-b920-e97a5c723d5c",
+            "session_id": "S001",
+            "actor_id": "U001",
+            "tool": "list_charges",
+            "arguments": {},
+            "confirmation_id": null,
+            "idempotency_key": null
+          },
+          "result": {
+            "request_id": "554ce072-32b3-4e35-b920-e97a5c723d5c",
+            "ok": false,
+            "code": "TOOL_UNAVAILABLE",
+            "message": "本次工具执行前失败，未取得结果、未办理业务，请稍后重试。",
+            "data": null,
+            "event_id": null
+          },
+          "injected_failure": true,
+          "latency_ms": 0
+        }
+      ]
+    }
+  ],
+  "unused_faults": {},
+  "turns": 1,
+  "tool_calls": 1,
+  "latency_ms": 1609,
+  "database_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\5f11636c-110c-4eeb-b160-7d6e67fbcf60\\BIZ-020\\business.db",
+  "trace_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\5f11636c-110c-4eeb-b160-7d6e67fbcf60\\BIZ-020\\result.json",
+  "sessions": {
+    "S001": {
+      "session_id": "S001",
+      "actor_id": "U001",
+      "messages": [
+        {
+          "role": "user",
+          "content": "列出我的会员扣费记录。"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "index": 0,
+              "id": "call_00_Xa45NlemUqdZP8yp285J9169",
+              "type": "function",
+              "function": {
+                "name": "list_charges",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_00_Xa45NlemUqdZP8yp285J9169",
+          "content": "{\"request_id\": \"554ce072-32b3-4e35-b920-e97a5c723d5c\", \"ok\": false, \"code\": \"TOOL_UNAVAILABLE\", \"message\": \"本次工具执行前失败，未取得结果、未办理业务，请稍后重试。\", \"data\": null, \"event_id\": null}"
+        },
+        {
+          "role": "assistant",
+          "content": "扣费记录查询工具本次执行前失败，没拿到结果，也未办理任何业务。请稍后重试；如果多次失败，我可以帮你准备一个人工工单核查（需要你确认后再创建）。"
+        }
+      ],
+      "current_intent": "query",
+      "known_facts": {
+        "charge_id": null,
+        "refund_id": null,
+        "ticket_id": null,
+        "membership_id": null
+      },
+      "pending_operation": null,
+      "last_tool_result": {
+        "request_id": "554ce072-32b3-4e35-b920-e97a5c723d5c",
+        "ok": false,
+        "code": "TOOL_UNAVAILABLE",
+        "message": "本次工具执行前失败，未取得结果、未办理业务，请稍后重试。",
+        "data": null,
+        "event_id": null
+      },
+      "handoff": null
+    }
+  }
+}

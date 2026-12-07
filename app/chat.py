@@ -3,7 +3,7 @@
 import argparse
 
 from app.agent import CustomerServiceAgent
-from app.db import PROJECT_ROOT
+from app.db import PROJECT_ROOT, initialize_database
 from app.llm import ModelError
 from app.session import cancel_pending, create_session
 
@@ -15,6 +15,7 @@ def main():
     db_path = PROJECT_ROOT / "runtime" / "integration.db"
     if not db_path.is_file():
         parser.exit(1, "请先运行 python -m app.load_fixture 创建联调数据库。\n")
+    initialize_database(db_path, seed=False)
     try:
         agent = CustomerServiceAgent(db_path)
     except ModelError as error:
@@ -28,9 +29,7 @@ def main():
             if text == "/exit":
                 break
             if text == "/cancel":
-                cancel_pending(session, db_path)
-                session["messages"].append({"role": "user", "content": "[程序事件] 用户取消待确认办理。"})
-                print("已取消待确认操作。")
+                print(agent.cancel(session)['reply'])
                 continue
             if not text:
                 continue

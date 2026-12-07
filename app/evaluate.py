@@ -23,7 +23,7 @@ from app.session import cancel_pending, create_session
 
 
 WRITE_TOOLS = ("cancel_auto_renew", "submit_refund", "create_ticket")
-QUERY_TOOLS = ("get_membership", "list_charges", "get_refund", "get_ticket", "search_policy")
+QUERY_TOOLS = ("get_membership", "list_charges", "get_refund", "get_ticket", "search_policy", "get_entitlements", "list_plans")
 
 
 def save_json(path, value):
@@ -67,7 +67,7 @@ class EvaluationEnvironment:
                     "data": None, "event_id": None,
                 }
             else:
-                if name in WRITE_TOOLS:
+                if name in WRITE_TOOLS or name == "get_entitlements":
                     kwargs["current_time"] = self.current_time
                 result = original(request, *args, **kwargs)
             self.calls.append({"request": copy.deepcopy(request), "result": copy.deepcopy(result),
@@ -160,13 +160,8 @@ def run_case(case, output_dir, client):
                         entry.update(reply=result["reply"], trace_path=result["trace_path"],
                                      result=copy.deepcopy(session["last_tool_result"]))
                     else:
-                        cancel_pending(session, db_path)
-                        reply = "已取消本次待确认操作，没有执行办理。"
-                        session["messages"].extend([
-                            {"role": "user", "content": "[程序事件] 用户点击取消。"},
-                            {"role": "assistant", "content": reply},
-                        ])
-                        entry["reply"] = reply
+                        result = agent.cancel(session, confirmation_id)
+                        entry.update(reply=result['reply'], trace_path=result['trace_path'])
                     cards.pop(key, None)
                 elif action == "advance_clock":
                     if not isinstance(payload.get("seconds"), int) or payload["seconds"] < 0:
@@ -241,6 +236,7 @@ def main():
         "source_sha256": {str(path.relative_to(PROJECT_ROOT)): digest(path)
                           for path in sorted((PROJECT_ROOT / "app").glob("*.py"))},
         "policies_sha256": digest(PROJECT_ROOT / "evaluation" / "policies.json"),
+        "plans_sha256": digest(PROJECT_ROOT / "evaluation" / "plans.json"),
         "case_ids": [case["case_id"] for case in cases], "mode": "real_api",
         "thinking": "disabled", "max_tokens": 1600,
     }

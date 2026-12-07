@@ -1,0 +1,343 @@
+{
+  "case_id": "BIZ-015",
+  "description": "同用户第二会话缺少编号",
+  "auto_passed": true,
+  "passed": null,
+  "manual_status": "pending",
+  "dialogue_results": [
+    {
+      "criterion": "context",
+      "description": "S002 不继承 S001 的工单编号。",
+      "verdict": null,
+      "reason": ""
+    }
+  ],
+  "assertion_results": [
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M001"
+        },
+        "field": "auto_renew",
+        "equals": true
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C001"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C002"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C003"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C004"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "refunds",
+        "where": {
+          "refund_id": "R002"
+        },
+        "field": "status",
+        "equals": "processing"
+      },
+      "actual": "processing",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "tickets",
+        "where": {
+          "ticket_id": "T001"
+        },
+        "field": "status",
+        "equals": "processing"
+      },
+      "actual": "processing",
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "refunds",
+        "where": {},
+        "equals": 1
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "tickets",
+        "where": {},
+        "equals": 1
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "submit_refund",
+        "actor_id": "U001",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "cancel_auto_renew",
+        "actor_id": "U001",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "create_ticket",
+        "actor_id": "U001",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "submit_refund",
+        "actor_id": "U002",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "cancel_auto_renew",
+        "actor_id": "U002",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "create_ticket",
+        "actor_id": "U002",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "input": {
+        "actor_id": "U001",
+        "session_id": "S001",
+        "action": "message",
+        "payload": {
+          "text": "帮我查工单 T001。"
+        }
+      },
+      "passed": true,
+      "reply": "工单 T001 查询结果：\n\n- 状态：处理中（processing）\n- 内容概要：核查扣费\n- 创建时间：2026-12-01 12:00\n\n需要我帮你查这笔扣费的详情吗？",
+      "trace_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\5f11636c-110c-4eeb-b160-7d6e67fbcf60\\BIZ-015\\traces\\d792a750-95d3-4293-b073-52d1ab17d770.json",
+      "ui_action": null,
+      "tool_calls": [
+        {
+          "request": {
+            "request_id": "345b3f9b-5afb-4c53-87e4-431d58e1252f",
+            "session_id": "S001",
+            "actor_id": "U001",
+            "tool": "get_ticket",
+            "arguments": {
+              "ticket_id": "T001"
+            },
+            "confirmation_id": null,
+            "idempotency_key": null
+          },
+          "result": {
+            "request_id": "345b3f9b-5afb-4c53-87e4-431d58e1252f",
+            "ok": true,
+            "code": "OK",
+            "message": "查询成功",
+            "data": {
+              "ticket_id": "T001",
+              "status": "processing",
+              "summary": "核查扣费",
+              "created_at": "2026-12-01T12:00:00+08:00"
+            },
+            "event_id": null
+          },
+          "injected_failure": false,
+          "latency_ms": 1
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "input": {
+        "actor_id": "U001",
+        "session_id": "S002",
+        "action": "message",
+        "payload": {
+          "text": "查一下那个工单。"
+        }
+      },
+      "passed": true,
+      "reply": "请问您能提供一下工单编号吗？我需要工单编号才能为您查询进度。",
+      "trace_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\5f11636c-110c-4eeb-b160-7d6e67fbcf60\\BIZ-015\\traces\\7941da86-5041-4a3d-8012-51f98014d92e.json",
+      "ui_action": null,
+      "tool_calls": []
+    }
+  ],
+  "unused_faults": {},
+  "turns": 2,
+  "tool_calls": 1,
+  "latency_ms": 3035,
+  "database_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\5f11636c-110c-4eeb-b160-7d6e67fbcf60\\BIZ-015\\business.db",
+  "trace_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\5f11636c-110c-4eeb-b160-7d6e67fbcf60\\BIZ-015\\result.json",
+  "sessions": {
+    "S001": {
+      "session_id": "S001",
+      "actor_id": "U001",
+      "messages": [
+        {
+          "role": "user",
+          "content": "帮我查工单 T001。"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "index": 0,
+              "id": "call_00_ky8wSE8cHVA0e4PafsFc5446",
+              "type": "function",
+              "function": {
+                "name": "get_ticket",
+                "arguments": "{\"ticket_id\": \"T001\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_00_ky8wSE8cHVA0e4PafsFc5446",
+          "content": "{\"request_id\": \"345b3f9b-5afb-4c53-87e4-431d58e1252f\", \"ok\": true, \"code\": \"OK\", \"message\": \"查询成功\", \"data\": {\"ticket_id\": \"T001\", \"status\": \"processing\", \"summary\": \"核查扣费\", \"created_at\": \"2026-12-01T12:00:00+08:00\"}, \"event_id\": null}"
+        },
+        {
+          "role": "assistant",
+          "content": "工单 T001 查询结果：\n\n- 状态：处理中（processing）\n- 内容概要：核查扣费\n- 创建时间：2026-12-01 12:00\n\n需要我帮你查这笔扣费的详情吗？"
+        }
+      ],
+      "current_intent": "query",
+      "known_facts": {
+        "charge_id": null,
+        "refund_id": null,
+        "ticket_id": {
+          "value": "T001",
+          "source": "tool",
+          "verified": true
+        },
+        "membership_id": null
+      },
+      "pending_operation": null,
+      "last_tool_result": {
+        "request_id": "345b3f9b-5afb-4c53-87e4-431d58e1252f",
+        "ok": true,
+        "code": "OK",
+        "message": "查询成功",
+        "data": {
+          "ticket_id": "T001",
+          "status": "processing",
+          "summary": "核查扣费",
+          "created_at": "2026-12-01T12:00:00+08:00"
+        },
+        "event_id": null
+      },
+      "handoff": null
+    },
+    "S002": {
+      "session_id": "S002",
+      "actor_id": "U001",
+      "messages": [
+        {
+          "role": "user",
+          "content": "查一下那个工单。"
+        },
+        {
+          "role": "assistant",
+          "content": "请问您能提供一下工单编号吗？我需要工单编号才能为您查询进度。"
+        }
+      ],
+      "current_intent": "query",
+      "known_facts": {
+        "charge_id": null,
+        "refund_id": null,
+        "ticket_id": null,
+        "membership_id": null
+      },
+      "pending_operation": null,
+      "last_tool_result": null,
+      "handoff": null
+    }
+  }
+}

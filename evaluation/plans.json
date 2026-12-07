@@ -1,0 +1,26 @@
+[
+  {
+    "plan_id": "basic",
+    "name": "基础版",
+    "fee_fen": 0,
+    "report_quota": 0,
+    "features": ["账单查看", "基础收支分类", "月度收支汇总"],
+    "policy_id": "PLAN-BASIC"
+  },
+  {
+    "plan_id": "standard",
+    "name": "标准会员",
+    "fee_fen": 2900,
+    "report_quota": 3,
+    "features": ["账单查看", "基础收支分类", "月度收支汇总", "预算超支提醒", "详细分析报告", "账单导出"],
+    "policy_id": "PLAN-STANDARD"
+  },
+  {
+    "plan_id": "premium",
+    "name": "高级会员",
+    "fee_fen": 5900,
+    "report_quota": 10,
+    "features": ["账单查看", "基础收支分类", "月度收支汇总", "预算超支提醒", "详细分析报告", "账单导出", "家庭账本", "优先人工处理队列"],
+    "policy_id": "PLAN-PREMIUM"
+  }
+]

@@ -78,6 +78,21 @@ class AgentTests(unittest.TestCase):
         self.assertIn("已关闭", confirmed["reply"])
         self.assertEqual(self.value("SELECT COUNT(*) FROM audit_events"), 1)
 
+    def test_cancel_reports_actual_renewal_without_write(self):
+        agent = self.agent([response(name='prepare_cancel_renewal')])
+        prepared = agent.respond(self.session, '关闭自动续费')
+        result = agent.cancel(self.session, prepared['ui_action']['confirmation_id'])
+        self.assertIn('仍开启', result['reply'])
+        self.assertIsNone(self.session['pending_operation'])
+        self.assertEqual(self.value('SELECT COUNT(*) FROM audit_events'), 0)
+
+    def test_quota_boundary_cannot_be_rewritten_as_guaranteed_renewal(self):
+        agent = self.agent([response(name='get_entitlements'), response('到期将自动重置额度。')])
+        result = agent.respond(self.session, '查权益')
+        self.assertNotIn('将自动重置', result['reply'])
+        self.assertIn('只有存在新的有效会员周期', result['reply'])
+        self.assertEqual(self.value('SELECT COUNT(*) FROM audit_events'), 0)
+
     def test_new_message_invalidates_previous_card(self):
         agent = self.agent([response(name="prepare_cancel_renewal"), response("好的，只查询，不办理。")])
         first = agent.respond(self.session, "关闭续费")

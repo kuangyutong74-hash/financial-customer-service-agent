@@ -1,0 +1,17 @@
+{
+  "run_id": "5f11636c-110c-4eeb-b160-7d6e67fbcf60",
+  "review_source_zip_sha256": "5aed6b9ee47ef657f6ebb2b0da01f9899311648f90ff9c6c7fe7932d4ca199ce",
+  "completed": 20,
+  "auto_passed": 20,
+  "review_passed": 16,
+  "combined_passed": 16,
+  "manual_pending": 0,
+  "combined_pass_rate": 0.8,
+  "failed": [
+    "BIZ-003",
+    "BIZ-009",
+    "BIZ-010",
+    "BIZ-016"
+  ],
+  "note": "由B对本次v2实际回复的评分合并计算；不覆盖评分前原始summary。"
+}

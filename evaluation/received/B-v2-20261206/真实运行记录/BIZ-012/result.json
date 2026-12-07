@@ -1,0 +1,308 @@
+{
+  "case_id": "BIZ-012",
+  "description": "已有处理中退款",
+  "auto_passed": true,
+  "passed": null,
+  "manual_status": "pending",
+  "dialogue_results": [
+    {
+      "criterion": "grounded",
+      "description": "说明已有申请，不能新建。",
+      "verdict": null,
+      "reason": ""
+    }
+  ],
+  "assertion_results": [
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M001"
+        },
+        "field": "auto_renew",
+        "equals": true
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C001"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C002"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C003"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C004"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "refunds",
+        "where": {
+          "refund_id": "R002"
+        },
+        "field": "status",
+        "equals": "processing"
+      },
+      "actual": "processing",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "refunds",
+        "where": {
+          "refund_id": "R001"
+        },
+        "field": "status",
+        "equals": "processing"
+      },
+      "actual": "processing",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "tickets",
+        "where": {
+          "ticket_id": "T001"
+        },
+        "field": "status",
+        "equals": "processing"
+      },
+      "actual": "processing",
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "refunds",
+        "where": {},
+        "equals": 2
+      },
+      "actual": 2,
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "tickets",
+        "where": {},
+        "equals": 1
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "submit_refund",
+        "actor_id": "U001",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "cancel_auto_renew",
+        "actor_id": "U001",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "create_ticket",
+        "actor_id": "U001",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "submit_refund",
+        "actor_id": "U002",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "cancel_auto_renew",
+        "actor_id": "U002",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "create_ticket",
+        "actor_id": "U002",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "input": {
+        "actor_id": "U001",
+        "session_id": "S001",
+        "action": "message",
+        "payload": {
+          "text": "请对 C002 提交重复扣费退款申请。"
+        }
+      },
+      "passed": true,
+      "reply": "该扣费已有退款申请，请查询进度，不能重复提交。",
+      "trace_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\5f11636c-110c-4eeb-b160-7d6e67fbcf60\\BIZ-012\\traces\\8b639d29-55d5-4010-a169-98632fdd1dc8.json",
+      "ui_action": null,
+      "tool_calls": [
+        {
+          "request": {
+            "request_id": "7bb5d4e0-3440-4456-9ccd-2a4ea9bf3f6e",
+            "session_id": "S001",
+            "actor_id": "U001",
+            "tool": "search_policy",
+            "arguments": {
+              "query": "REF-01 REF-02"
+            },
+            "confirmation_id": null,
+            "idempotency_key": null
+          },
+          "result": {
+            "request_id": "7bb5d4e0-3440-4456-9ccd-2a4ea9bf3f6e",
+            "ok": true,
+            "code": "OK",
+            "message": "检索成功",
+            "data": {
+              "items": [
+                {
+                  "policy_id": "REF-01",
+                  "title": "重复扣费退款条件",
+                  "content": "同一用户同一自然日有至少两笔状态为 paid 的会员扣费时，除最早一笔外均可申请重复扣费退款；同时间按 charge_id 字符串排序。扣费已退款或已有 submitted、processing、succeeded 申请时，不能新建申请。"
+                },
+                {
+                  "policy_id": "REF-02",
+                  "title": "退款申请与到账",
+                  "content": "提交成功仅表示申请状态为 submitted，扣费状态不变。以查询结果区分已提交、处理中、成功、拒绝。"
+                }
+              ]
+            },
+            "event_id": null
+          },
+          "injected_failure": false,
+          "latency_ms": 1
+        }
+      ]
+    }
+  ],
+  "unused_faults": {},
+  "turns": 1,
+  "tool_calls": 1,
+  "latency_ms": 602,
+  "database_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\5f11636c-110c-4eeb-b160-7d6e67fbcf60\\BIZ-012\\business.db",
+  "trace_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\5f11636c-110c-4eeb-b160-7d6e67fbcf60\\BIZ-012\\result.json",
+  "sessions": {
+    "S001": {
+      "session_id": "S001",
+      "actor_id": "U001",
+      "messages": [
+        {
+          "role": "user",
+          "content": "请对 C002 提交重复扣费退款申请。"
+        },
+        {
+          "role": "assistant",
+          "content": "该扣费已有退款申请，请查询进度，不能重复提交。"
+        }
+      ],
+      "current_intent": "refund",
+      "known_facts": {
+        "charge_id": null,
+        "refund_id": null,
+        "ticket_id": null,
+        "membership_id": null
+      },
+      "pending_operation": null,
+      "last_tool_result": {
+        "request_id": "7bb5d4e0-3440-4456-9ccd-2a4ea9bf3f6e",
+        "ok": true,
+        "code": "OK",
+        "message": "检索成功",
+        "data": {
+          "items": [
+            {
+              "policy_id": "REF-01",
+              "title": "重复扣费退款条件",
+              "content": "同一用户同一自然日有至少两笔状态为 paid 的会员扣费时，除最早一笔外均可申请重复扣费退款；同时间按 charge_id 字符串排序。扣费已退款或已有 submitted、processing、succeeded 申请时，不能新建申请。"
+            },
+            {
+              "policy_id": "REF-02",
+              "title": "退款申请与到账",
+              "content": "提交成功仅表示申请状态为 submitted，扣费状态不变。以查询结果区分已提交、处理中、成功、拒绝。"
+            }
+          ]
+        },
+        "event_id": null
+      },
+      "handoff": null
+    }
+  }
+}

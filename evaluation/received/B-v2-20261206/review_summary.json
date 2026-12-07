@@ -1,0 +1,13 @@
+{
+  "run_id": "5f11636c-110c-4eeb-b160-7d6e67fbcf60",
+  "completed": 20,
+  "auto_passed": 20,
+  "review_passed": 16,
+  "combined_passed": 16,
+  "failed": [
+    "BIZ-003",
+    "BIZ-009",
+    "BIZ-010",
+    "BIZ-016"
+  ]
+}

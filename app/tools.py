@@ -51,6 +51,42 @@ def get_membership(request, db_path=None):
     }
 
 
+def list_plans(request, db_path=None):
+    """返回教学套餐目录，不改变当前用户的套餐。"""
+    from app.membership import load_plans
+    result = {"request_id": request.get("request_id"), "ok": False, "code": "INVALID_ARGUMENT",
+              "message": "套餐查询不接受业务参数。", "data": None, "event_id": None}
+    if request.get("arguments") != {}:
+        return result
+    try:
+        plans = load_plans()
+    except (OSError, ValueError):
+        result.update(code="TOOL_UNAVAILABLE", message="套餐资料暂不可用。")
+        return result
+    result.update(ok=True, code="OK", message="查询成功", data={"plans": plans})
+    return result
+
+
+def get_entitlements(request, db_path=None, current_time=None):
+    """根据当前用户与实际周期、使用量计算权益，不相信用户自报套餐。"""
+    from app.membership import query_entitlements
+    result = {"request_id": request.get("request_id"), "ok": False, "code": "INVALID_ARGUMENT",
+              "message": "请使用当前会话身份查询权益，不接受指定其他用户。", "data": None, "event_id": None}
+    if (request.get("arguments") != {} or not isinstance(request.get("actor_id"), str)
+            or not request["actor_id"].strip()):
+        return result
+    try:
+        data = query_entitlements(request["actor_id"], db_path, current_time)
+    except (sqlite3.DatabaseError, OSError, ValueError):
+        result.update(code="TOOL_UNAVAILABLE", message="权益记录暂不可用，请核对数据后重试。")
+        return result
+    if data is None:
+        result.update(code="NOT_FOUND", message="未找到当前用户的会员记录。")
+        return result
+    result.update(ok=True, code="OK", message="查询成功", data=data)
+    return result
+
+
 def _query_records(request, expected_tool, sql, parameter_name=None, db_path=None):
     """共用只读查询流程；SQL 来自代码常量，身份由会话程序注入。"""
     result = {
@@ -173,8 +209,10 @@ def _refund_eligibility(connection, actor_id, charge_id):
         row["charged_at"]
     ).astimezone(local_zone).date() == local_day]
     same_day.sort(key=lambda row: (datetime.fromisoformat(row["charged_at"]), row["charge_id"]))
-    if len(same_day) < 2 or same_day[0]["charge_id"] == charge_id:
-        return "BUSINESS_RULE_VIOLATION", "不符合重复扣费自动申请条件，可经确认创建人工核查工单。", None
+    if len(same_day) < 2:
+        return "BUSINESS_RULE_VIOLATION", "同一自然日不足两笔已支付扣费，不符合重复扣费退款条件；可经确认创建人工核查工单。[REF-01]", None
+    if same_day[0]["charge_id"] == charge_id:
+        return "BUSINESS_RULE_VIOLATION", f"{charge_id} 是同日最早的一笔已支付扣费（同时间按编号排序）；按规则只有其余扣费可申请重复扣费退款，因此该笔不符合条件。可经确认创建针对该笔扣费的人工核查工单。[REF-01]", None
     return "OK", "符合申请条件，仍需用户确认；尚未提交退款申请。", dict(charge)
 
 
@@ -330,7 +368,7 @@ def _execute_confirmed(request, expected_tool, db_path=None, current_time=None):
                 """, (refund_id, request["actor_id"], arguments["charge_id"], arguments["reason"], updated_at))
                 before = {"charge": charge, "refund": None}
                 after = {"charge": charge, "refund": {**data, "reason": arguments["reason"], "user_id": request["actor_id"]}}
-                message = "退款申请已提交，当前状态为 submitted；尚未退款到账，扣费状态未改变。"
+                message = f"退款申请已提交，申请编号：{refund_id}，扣费编号：{arguments['charge_id']}，当前状态为 submitted；尚未退款到账，扣费状态未改变。"
             else:
                 if connection.execute(
                     "SELECT user_id FROM users WHERE user_id = ?", (request["actor_id"],)
@@ -352,7 +390,7 @@ def _execute_confirmed(request, expected_tool, db_path=None, current_time=None):
                 ))
                 before = {"ticket": None}
                 after = {"ticket": {**data, **arguments, "user_id": request["actor_id"]}}
-                message = "人工核查工单已创建，状态为 open，等待处理；不代表人工已接单或问题已解决。"
+                message = f"人工核查工单已创建，工单编号：{ticket_id}，事项：{arguments['summary']}，状态为 open，等待处理；不代表人工已接单或问题已解决。"
             event_id = str(uuid.uuid4())
             result = {
                 "request_id": request["request_id"], "ok": True, "code": "OK",

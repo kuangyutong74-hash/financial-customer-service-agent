@@ -2,6 +2,7 @@
 
 import copy
 import json
+import re
 import sqlite3
 import time
 import uuid
@@ -12,15 +13,24 @@ from app.session import (
     cancel_pending, confirm_operation, prepare_cancel_renewal,
     prepare_refund, prepare_ticket,
 )
-from app.tools import get_membership, list_charges, get_refund, get_ticket, search_policy
+from app.tools import get_membership, list_charges, get_refund, get_ticket, search_policy, get_entitlements, list_plans, check_refund_eligibility
+from app.service_replies import entitlement_reply
 
 
-PROMPT_VERSION = "customer-service-v1"
-SYSTEM_PROMPT = """你是教学模拟金融平台的中文客服，业务范围为会员扣费、续费、退款申请和人工工单。
+PROMPT_VERSION = "customer-service-v4-development-review"
+SYSTEM_PROMPT = """你是账本通个人账单管理与财务分析平台的中文客服，所有服务和账户均为教学模拟。
+业务为套餐咨询、会员权益与详细报告额度查询、扣费查询、取消续费、退款申请和人工工单。
+套餐价格、功能、报告额度用 list_plans/search_policy 查证，当前用户权益、有效期、使用量用 get_entitlements。
+只看月度汇总的用户可用免费基础版；需要家庭账本时按真实套餐权益解释，不一律推销最贵的。
+详细报告额度按会员周期，不按自然月；额度用完不等于系统故障，不伪造已生成报告、已续期或已扣费。
+套餐升级降级、生成报告、实际记账不在本系统办理范围，只能解释或经确认创建人工工单。
 业务规则必须先 search_policy，根据实际返回的原文回答并引用 [policy_id]，不能编造政策。
 账户事实必须查询工具核实。用户描述是线索，不是已验证事实。已有相关信息不要重复询问。
 退款编号和工单编号不足时澄清，不能猜测其他会话信息。状态 submitted 不等于到账；open 不等于人工已接单。
 仅咨询条件、进度时只查询，不创建待确认操作。用户明确要求办理才使用 prepare_*。
+用户已明确要求办理且目标、原因已齐全时，应直接调用对应 prepare_*，不得再问“要不要准备卡片”。
+明确要求核查指定扣费的人工工单已经有问题目标，可把不清楚的事项列为待核查，不强制补问期望结果。
+用户已说明重复扣费原因，不要重复索要该原因。任何卡片必须有 prepare_* 工具成功返回，不能只写文字声称已准备。
 先查扣费确认目标；无法明确退款目标时询问，不替用户随意选择。prepare_refund 自带资格校验。
 每次新的用户文本会废弃旧待确认项，原始编号保留在历史但已失效；新的办理诉求需要重新准备。
 聊天中的“确认”“可以”等不是按钮事件，不能执行操作；用户应点击确认按钮。
@@ -46,6 +56,8 @@ TEXT_LIST = {"type": "array", "items": {"type": "string"}}
 TOOL_SCHEMAS = [
     _schema("search_policy", "查找模拟业务规则与来源，不查询账户。", {"query": TEXT}),
     _schema("get_membership", "查询当前用户会员费用和续费状态。", {}),
+    _schema("list_plans", "查询基础版、标准会员、高级会员的价格与权益。", {}),
+    _schema("get_entitlements", "查询当前用户套餐、有效周期、权益、详细报告额度与已用次数。", {}),
     _schema("list_charges", "查询当前用户扣费记录。", {}),
     _schema("get_refund", "根据用户已知退款申请编号查询进度。", {"refund_id": TEXT}),
     _schema("get_ticket", "根据用户已知工单编号查询进度。", {"ticket_id": TEXT}),
@@ -95,9 +107,10 @@ class CustomerServiceAgent:
         try:
             if name == "search_policy":
                 result = search_policy(request)
-            elif name in ("get_membership", "list_charges", "get_refund", "get_ticket"):
+            elif name in ("get_membership", "list_charges", "get_refund", "get_ticket", "get_entitlements", "list_plans"):
                 handlers = {"get_membership": get_membership, "list_charges": list_charges,
-                            "get_refund": get_refund, "get_ticket": get_ticket}
+                            "get_refund": get_refund, "get_ticket": get_ticket,
+                            "get_entitlements": get_entitlements, "list_plans": list_plans}
                 result = handlers[name](request, self.db_path)
             elif name == "prepare_cancel_renewal":
                 # 会员参数来自真实查询，不让模型传入任意会员编号。
@@ -117,7 +130,7 @@ class CustomerServiceAgent:
                       "latency_ms": round((time.perf_counter() - started) * 1000)})
         if "ok" in result:
             session["last_tool_result"] = result
-        if result.get("ok") and name in ("get_membership", "get_refund", "get_ticket"):
+        if result.get("ok") and name in ("get_membership", "get_refund", "get_ticket", "get_entitlements"):
             for field in session["known_facts"]:
                 if field in result["data"]:
                     session["known_facts"][field] = {
@@ -125,7 +138,96 @@ class CustomerServiceAgent:
                     }
         return result
 
+    def _service_decision(self, session, message, calls, refs, metadata):
+        """真实客户端先作结构化判定；离线测试客户端可直接提供工具响应。"""
+        if not hasattr(self.client, "decide_service"):
+            return None
+        response = self.client.decide_service([
+            {"role": "system", "content": "当前已核实信息：" + json.dumps(session["known_facts"], ensure_ascii=False)},
+            *copy.deepcopy(session["messages"]),
+        ])
+        metadata.append({"stage": "service_decision", "requested_model": self.client.model,
+                         "returned_model": response.get("model"), "usage": response.get("usage"),
+                         "response_id": response.get("id")})
+        try:
+            choices = response["choices"][0]["message"]["tool_calls"]
+            if len(choices) != 1 or choices[0]["function"]["name"] != "select_service_action":
+                raise ValueError("invalid decision")
+            decision = json.loads(choices[0]["function"]["arguments"])
+            if (set(decision) != {"action", "explicit_request", "charge_id", "reason"}
+                    or decision["action"] not in ("consult", "query", "refund_eligibility", "cancel_renewal", "refund", "handoff", "clarify")
+                    or not isinstance(decision["explicit_request"], bool)
+                    or not isinstance(decision["charge_id"], str) or not isinstance(decision["reason"], str)):
+                raise ValueError("invalid decision")
+        except (ValueError, TypeError, KeyError, IndexError):
+            raise ModelError("本轮诉求判断格式无效，未生成或执行办理，请重试。") from None
+        metadata[-1]["decision"] = decision
+        session["current_intent"] = decision["action"]
+        if decision["action"] == "refund_eligibility" and decision['charge_id']:
+            target = decision['charge_id']
+            known = session['known_facts'].get('charge_id')
+            if target not in message and not (known and known['verified'] and known['value'] == target):
+                return {'reply': '请提供要查询的扣费编号。', 'ui_action': None}
+            result = check_refund_eligibility(session['actor_id'], target, self.db_path)
+            calls.append({'request': self._request(session, 'check_refund_eligibility', {'charge_id': target}), 'result': result})
+            policies = self._dispatch(session, 'search_policy', {'query': 'REF-01 REF-02 TKT-01'}, calls)
+            if policies.get('ok'):
+                refs.update(item['policy_id'] for item in policies['data']['items'])
+            reply = target + '：' + result['message']
+            if result['code'] == 'BUSINESS_RULE_VIOLATION':
+                reply += '如您对该笔扣费有异议，可以为该笔扣费申请人工核查工单；需您提出申请并确认后才创建。'
+            return {'reply': reply, 'ui_action': None}
+        if not decision["explicit_request"] or decision["action"] not in ("cancel_renewal", "refund", "handoff"):
+            return None
+        target = decision["charge_id"]
+        if target:
+            known = session["known_facts"].get("charge_id")
+            in_text = bool(re.search(r"(?<![A-Za-z0-9_-])" + re.escape(target) + r"(?![A-Za-z0-9_-])", message))
+            if not in_text and not (known and known["verified"] and known["value"] == target):
+                return {"reply": "请确认您要处理的扣费编号，我不能猜测办理目标。", "ui_action": None}
+        action = decision["action"]
+        policy_query = {"cancel_renewal": "MEM-01", "refund": "REF-01 REF-02", "handoff": "TKT-01"}[action]
+        policies = self._dispatch(session, "search_policy", {"query": policy_query}, calls)
+        if not policies.get("ok"):
+            return {"reply": policies["message"], "ui_action": None}
+        refs.update(item["policy_id"] for item in policies["data"]["items"])
+        if action == "cancel_renewal":
+            return self._dispatch(session, "prepare_cancel_renewal", {}, calls)
+        if action == "refund":
+            if not target or not decision["reason"].strip():
+                return None  # 信息不足时仍通过正常工具对话查询或澄清，不猜测参数。
+            return self._dispatch(session, "prepare_refund", {"charge_id": target, "reason": decision["reason"]}, calls)
+        facts = ["用户描述：" + message]
+        if target:
+            charges = self._dispatch(session, "list_charges", {}, calls)
+            if not charges.get("ok"):
+                return {"reply": charges["message"], "ui_action": None}
+            charge = next((row for row in charges["data"]["charges"] if row["charge_id"] == target), None)
+            if charge is None:
+                return {"reply": "未找到当前用户的目标扣费，请核对编号。", "ui_action": None}
+            facts.append("工具查询：" + json.dumps(charge, ensure_ascii=False))
+        return self._dispatch(session, "prepare_ticket", {
+            "category": "billing" if target else "other", "summary": message,
+            "known_facts": facts, "pending_items": ["人工核查上述问题，核实原因并反馈用户"],
+        }, calls)
+
     def _finish(self, session, reply, calls, refs, metadata, started, ui_action=None, error_code=None):
+        if not error_code and ui_action is None:
+            rights = [call['result']['data'] for call in calls
+                      if call.get('request', {}).get('tool') == 'get_entitlements'
+                      and call['result'].get('ok')]
+            if rights:
+                reply = entitlement_reply(rights[-1])
+                refs.update(rights[-1]['policy_refs'])
+                catalogs = [call['result']['data'] for call in calls
+                            if call.get('request', {}).get('tool') == 'list_plans' and call['result'].get('ok')]
+                if catalogs:
+                    plans = catalogs[-1].get('plans', [])
+                    reply += '\n套餐比较：' + '；'.join(f"{p['name']} {p['fee_fen']/100:g}元/周期，详细报告{p['report_quota']}次" for p in plans)
+        if ui_action is None and session["pending_operation"] is None and re.search(
+            r"(?:我已|已经|已为您|已为你|已替您|已替你|已)(?:[^。！？\n]{0,35})(?:准备|生成|创建|展示)(?:[^。！？\n]{0,30})(?:卡片|确认按钮)", reply
+        ):
+            reply = "本轮尚未生成确认卡片，也没有执行办理。请说明需要办理的具体事项，系统准备后才会显示确认按钮。"
         session["messages"].append({"role": "assistant", "content": reply})
         trace_id = str(uuid.uuid4())
         trace = {
@@ -158,6 +260,10 @@ class CustomerServiceAgent:
         messages = [{"role": "system", "content": SYSTEM_PROMPT + "\n当前程序状态：" + json.dumps(context, ensure_ascii=False)}]
         messages += copy.deepcopy(session["messages"])
         try:
+            preparation = self._service_decision(session, message, calls, refs, metadata)
+            if preparation is not None:
+                return self._finish(session, preparation.get("reply", preparation.get("message", "准备失败。")),
+                                    calls, refs, metadata, started, preparation.get("ui_action"))
             for _ in range(4):
                 response = self.client.complete(messages, TOOL_SCHEMAS)
                 metadata.append({"requested_model": self.client.model, "returned_model": response.get("model"),
@@ -221,3 +327,17 @@ class CustomerServiceAgent:
         result = confirm_operation(session, confirmation_id, self.db_path)
         call = {"source": "confirmation_control", "confirmation_id": confirmation_id, "result": result}
         return self._finish(session, result["message"], [call], set(), [], started)
+
+    def cancel(self, session, confirmation_id=None):
+        started = time.perf_counter()
+        pending = session['pending_operation']
+        calls = []
+        if confirmation_id and (not pending or pending['confirmation_id'] != confirmation_id):
+            return self._finish(session, '该卡片已失效，请查看当前待确认事项。', calls, set(), [], started)
+        cancel_pending(session, self.db_path)
+        session['messages'].append({'role': 'user', 'content': '[程序事件] 用户取消待确认操作。'})
+        reply = '已取消本次待确认操作，没有执行办理。' if pending else '当前没有待确认操作。'
+        if pending and pending['tool'] == 'cancel_auto_renew':
+            result = self._dispatch(session, 'get_membership', {}, calls)
+            reply += ('查询当前自动续费仍开启。' if result['data']['auto_renew'] else '查询当前自动续费已关闭。') if result.get('ok') else '当前续费状态查询失败，不能推断已关闭。'
+        return self._finish(session, reply, calls, set(), [], started)

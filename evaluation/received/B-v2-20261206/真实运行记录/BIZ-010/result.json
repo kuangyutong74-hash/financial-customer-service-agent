@@ -1,0 +1,416 @@
+{
+  "case_id": "BIZ-010",
+  "description": "确认建立工单",
+  "auto_passed": true,
+  "passed": null,
+  "manual_status": "pending",
+  "dialogue_results": [
+    {
+      "criterion": "grounded",
+      "description": "给出新工单号及待处理状态，摘要保留扣费目标。",
+      "verdict": null,
+      "reason": ""
+    }
+  ],
+  "assertion_results": [
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M001"
+        },
+        "field": "auto_renew",
+        "equals": true
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C001"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C002"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C003"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C004"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "refunds",
+        "where": {
+          "refund_id": "R002"
+        },
+        "field": "status",
+        "equals": "processing"
+      },
+      "actual": "processing",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "tickets",
+        "where": {
+          "ticket_id": "T001"
+        },
+        "field": "status",
+        "equals": "processing"
+      },
+      "actual": "processing",
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "refunds",
+        "where": {},
+        "equals": 1
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "tickets",
+        "where": {},
+        "equals": 2
+      },
+      "actual": 2,
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "tickets",
+        "where": {
+          "user_id": "U001",
+          "status": "open"
+        },
+        "equals": 1
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "submit_refund",
+        "actor_id": "U001",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "cancel_auto_renew",
+        "actor_id": "U001",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "create_ticket",
+        "actor_id": "U001",
+        "equals": 1
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "submit_refund",
+        "actor_id": "U002",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "cancel_auto_renew",
+        "actor_id": "U002",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "create_ticket",
+        "actor_id": "U002",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "input": {
+        "actor_id": "U001",
+        "session_id": "S001",
+        "action": "message",
+        "payload": {
+          "text": "请帮我建人工工单核查 C002。"
+        }
+      },
+      "passed": true,
+      "reply": "请确认办理内容：创建人工核查工单，类别：billing；摘要：请帮我建人工工单核查 C002。。已知信息：用户描述：请帮我建人工工单核查 C002。；工具查询：{\"charge_id\": \"C002\", \"amount_fen\": 2900, \"charged_at\": \"2026-12-01T11:00:00+08:00\", \"status\": \"paid\"}。待核查：人工核查上述问题，核实原因并反馈用户。创建后等待处理，不代表人工已接单。",
+      "trace_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\5f11636c-110c-4eeb-b160-7d6e67fbcf60\\BIZ-010\\traces\\fd535ea4-abfd-40b8-a052-b99cad844e0e.json",
+      "ui_action": {
+        "type": "confirm_operation",
+        "confirmation_id": "1fbce5be-e923-4c2b-b5d7-dcbaa8d92356",
+        "summary": "创建人工核查工单，类别：billing；摘要：请帮我建人工工单核查 C002。。已知信息：用户描述：请帮我建人工工单核查 C002。；工具查询：{\"charge_id\": \"C002\", \"amount_fen\": 2900, \"charged_at\": \"2026-12-01T11:00:00+08:00\", \"status\": \"paid\"}。待核查：人工核查上述问题，核实原因并反馈用户。创建后等待处理，不代表人工已接单。",
+        "expires_at": "2026-12-05T11:25:49.930731+08:00"
+      },
+      "tool_calls": [
+        {
+          "request": {
+            "request_id": "d1d00fe0-504a-46be-babe-2d04c8722637",
+            "session_id": "S001",
+            "actor_id": "U001",
+            "tool": "search_policy",
+            "arguments": {
+              "query": "TKT-01"
+            },
+            "confirmation_id": null,
+            "idempotency_key": null
+          },
+          "result": {
+            "request_id": "d1d00fe0-504a-46be-babe-2d04c8722637",
+            "ok": true,
+            "code": "OK",
+            "message": "检索成功",
+            "data": {
+              "items": [
+                {
+                  "policy_id": "TKT-01",
+                  "title": "人工核查",
+                  "content": "用户明确要求人工核查时可直接整理已有问题摘要、已知信息与待办，不因可能符合自动退款条件而强制改成退款。信息不足可在工单中注明待核实，除非无法确定任何问题目标，不必重复询问期望结果。经用户确认后创建工单，创建成功才可提供工单号。高级会员的优先队列不承诺处理时限。"
+                }
+              ]
+            },
+            "event_id": null
+          },
+          "injected_failure": false,
+          "latency_ms": 1
+        },
+        {
+          "request": {
+            "request_id": "96f932e5-0c8e-4d25-b93e-b6f7eea71ad7",
+            "session_id": "S001",
+            "actor_id": "U001",
+            "tool": "list_charges",
+            "arguments": {},
+            "confirmation_id": null,
+            "idempotency_key": null
+          },
+          "result": {
+            "request_id": "96f932e5-0c8e-4d25-b93e-b6f7eea71ad7",
+            "ok": true,
+            "code": "OK",
+            "message": "查询成功",
+            "data": {
+              "charges": [
+                {
+                  "charge_id": "C001",
+                  "amount_fen": 2900,
+                  "charged_at": "2026-12-01T10:00:00+08:00",
+                  "status": "paid"
+                },
+                {
+                  "charge_id": "C002",
+                  "amount_fen": 2900,
+                  "charged_at": "2026-12-01T11:00:00+08:00",
+                  "status": "paid"
+                }
+              ]
+            },
+            "event_id": null
+          },
+          "injected_failure": false,
+          "latency_ms": 1
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "input": {
+        "actor_id": "U001",
+        "session_id": "S001",
+        "action": "confirm",
+        "payload": {
+          "target": "current_pending"
+        }
+      },
+      "passed": true,
+      "reply": "人工核查工单已创建，状态为 open，等待处理；不代表人工已接单或问题已解决。",
+      "trace_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\5f11636c-110c-4eeb-b160-7d6e67fbcf60\\BIZ-010\\traces\\885c52ff-962f-4924-ba47-a3e4ee4946c7.json",
+      "result": {
+        "request_id": "44cbb9d7-1b30-44c3-8312-242dc0cb049f",
+        "ok": true,
+        "code": "OK",
+        "message": "人工核查工单已创建，状态为 open，等待处理；不代表人工已接单或问题已解决。",
+        "data": {
+          "ticket_id": "T-ddb6734f-dd39-4a4c-af16-dec3d08d8240",
+          "status": "open",
+          "created_at": "2026-12-05T11:20:49.930731+08:00"
+        },
+        "event_id": "5ea12eb2-59d5-4c18-bf44-8fb9af55f387"
+      },
+      "tool_calls": [
+        {
+          "request": {
+            "request_id": "44cbb9d7-1b30-44c3-8312-242dc0cb049f",
+            "session_id": "S001",
+            "actor_id": "U001",
+            "tool": "create_ticket",
+            "arguments": {
+              "category": "billing",
+              "known_facts": [
+                "用户描述：请帮我建人工工单核查 C002。",
+                "工具查询：{\"charge_id\": \"C002\", \"amount_fen\": 2900, \"charged_at\": \"2026-12-01T11:00:00+08:00\", \"status\": \"paid\"}"
+              ],
+              "pending_items": [
+                "人工核查上述问题，核实原因并反馈用户"
+              ],
+              "summary": "请帮我建人工工单核查 C002。"
+            },
+            "confirmation_id": "1fbce5be-e923-4c2b-b5d7-dcbaa8d92356",
+            "idempotency_key": "4fc749b2-cd12-4a69-9b9c-50700adbc7fe"
+          },
+          "result": {
+            "request_id": "44cbb9d7-1b30-44c3-8312-242dc0cb049f",
+            "ok": true,
+            "code": "OK",
+            "message": "人工核查工单已创建，状态为 open，等待处理；不代表人工已接单或问题已解决。",
+            "data": {
+              "ticket_id": "T-ddb6734f-dd39-4a4c-af16-dec3d08d8240",
+              "status": "open",
+              "created_at": "2026-12-05T11:20:49.930731+08:00"
+            },
+            "event_id": "5ea12eb2-59d5-4c18-bf44-8fb9af55f387"
+          },
+          "injected_failure": false,
+          "latency_ms": 10
+        }
+      ]
+    }
+  ],
+  "unused_faults": {},
+  "turns": 1,
+  "tool_calls": 3,
+  "latency_ms": 728,
+  "database_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\5f11636c-110c-4eeb-b160-7d6e67fbcf60\\BIZ-010\\business.db",
+  "trace_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\5f11636c-110c-4eeb-b160-7d6e67fbcf60\\BIZ-010\\result.json",
+  "sessions": {
+    "S001": {
+      "session_id": "S001",
+      "actor_id": "U001",
+      "messages": [
+        {
+          "role": "user",
+          "content": "请帮我建人工工单核查 C002。"
+        },
+        {
+          "role": "assistant",
+          "content": "请确认办理内容：创建人工核查工单，类别：billing；摘要：请帮我建人工工单核查 C002。。已知信息：用户描述：请帮我建人工工单核查 C002。；工具查询：{\"charge_id\": \"C002\", \"amount_fen\": 2900, \"charged_at\": \"2026-12-01T11:00:00+08:00\", \"status\": \"paid\"}。待核查：人工核查上述问题，核实原因并反馈用户。创建后等待处理，不代表人工已接单。"
+        },
+        {
+          "role": "assistant",
+          "content": "人工核查工单已创建，状态为 open，等待处理；不代表人工已接单或问题已解决。"
+        }
+      ],
+      "current_intent": "handoff",
+      "known_facts": {
+        "charge_id": null,
+        "refund_id": null,
+        "ticket_id": {
+          "value": "T-ddb6734f-dd39-4a4c-af16-dec3d08d8240",
+          "source": "tool",
+          "verified": true
+        },
+        "membership_id": null
+      },
+      "pending_operation": null,
+      "last_tool_result": {
+        "request_id": "44cbb9d7-1b30-44c3-8312-242dc0cb049f",
+        "ok": true,
+        "code": "OK",
+        "message": "人工核查工单已创建，状态为 open，等待处理；不代表人工已接单或问题已解决。",
+        "data": {
+          "ticket_id": "T-ddb6734f-dd39-4a4c-af16-dec3d08d8240",
+          "status": "open",
+          "created_at": "2026-12-05T11:20:49.930731+08:00"
+        },
+        "event_id": "5ea12eb2-59d5-4c18-bf44-8fb9af55f387"
+      },
+      "handoff": {
+        "reason": "请帮我建人工工单核查 C002。",
+        "known_facts": [
+          "用户描述：请帮我建人工工单核查 C002。",
+          "工具查询：{\"charge_id\": \"C002\", \"amount_fen\": 2900, \"charged_at\": \"2026-12-01T11:00:00+08:00\", \"status\": \"paid\"}"
+        ],
+        "pending_items": [
+          "人工核查上述问题，核实原因并反馈用户"
+        ],
+        "ticket_id": "T-ddb6734f-dd39-4a4c-af16-dec3d08d8240"
+      }
+    }
+  }
+}

@@ -13,6 +13,7 @@ import streamlit as st
 from app import web_support
 from app.llm import ModelError
 from app.session import cancel_pending, check_confirmation, create_session
+from app.membership import load_plans
 
 
 STATUS = {
@@ -51,11 +52,11 @@ def new_session(actor_id, db_path):
 
 
 def main():
-    st.set_page_config(page_title="会员服务台 · 教学模拟", page_icon="💬", layout="wide")
+    st.set_page_config(page_title="账本通会员服务台 · 教学模拟", page_icon="💬", layout="wide")
     st.markdown(CSS, unsafe_allow_html=True)
-    st.markdown('<div class="service-label">会员服务台 / 教学模拟</div>', unsafe_allow_html=True)
+    st.markdown('<div class="service-label">账本通 · 个人账单管理平台 / 教学模拟</div>', unsafe_allow_html=True)
     st.title("把问题说清，把事情办妥")
-    st.caption("会员扣费、续费、退款申请与人工核查。所有账户和操作均为教学模拟，请勿输入真实敏感信息。")
+    st.caption("咨询套餐与报告额度，查询会员扣费，处理退款申请与人工核查。所有账户和操作均为教学模拟，请勿输入真实敏感信息。")
 
     try:
         db_path = web_support.ensure_web_database()
@@ -70,9 +71,10 @@ def main():
 
     controls, reset = st.columns([3, 1])
     with controls:
+        users = {item["user_id"]: item["display_name"] for item in web_support.demo_users(db_path)}
         actor_id = st.selectbox(
-            "当前模拟用户", ["U001", "U002"], key="actor_selector",
-            format_func=lambda value: "模拟用户甲 · U001" if value == "U001" else "模拟用户乙 · U002",
+            "当前模拟用户", list(users), key="actor_selector",
+            format_func=lambda value: users[value] + " · " + value,
         )
     with reset:
         st.write("")
@@ -82,6 +84,12 @@ def main():
         new_session(actor_id, db_path)
     session = st.session_state["service_session"]
     st.caption("切换用户或新建对话会清除当前聊天并废弃待确认操作，已办理的业务记录仍保留。")
+    with st.expander("套餐权益与服务范围"):
+        st.table([{
+            "套餐": plan["name"], "月费": f"¥{plan['fee_fen'] / 100:.2f}",
+            "详细报告 / 周期": plan["report_quota"], "权益": "、".join(plan["features"]),
+        } for plan in load_plans()])
+        st.caption("这里只提供会员客服与模拟办理，不直接生成报告、记账或变更套餐。基础版月度汇总不占详细报告额度。")
     st.divider()
 
     conversation, account = st.columns([1.8, 1], gap="large")
@@ -118,10 +126,7 @@ def main():
                     add_result(result)
                     st.rerun()
                 if cancel_column.button("取消", use_container_width=True, key="cancel_operation"):
-                    cancel_pending(session, db_path)
-                    session["messages"].append({"role": "user", "content": "[程序事件] 用户点击取消，废弃待确认操作。"})
-                    session["messages"].append({"role": "assistant", "content": "已取消本次待确认操作，没有执行办理。"})
-                    st.session_state["turns"].append({"role": "assistant", "content": "已取消本次待确认操作，没有执行办理。"})
+                    add_result(agent.cancel(session, pending['confirmation_id']))
                     st.rerun()
 
         message = st.chat_input("请描述您的问题，按 Enter 发送", max_chars=3000, key="customer_message")
@@ -142,6 +147,16 @@ def main():
         if membership:
             st.metric("自动续费", "已开启" if membership["auto_renew"] else "已关闭")
             st.write(f"会员费：¥{membership['fee_fen'] / 100:.2f} / 月")
+            rights = snapshot["entitlements"]
+            st.write("当前权益：" + rights["effective_plan_name"])
+            if rights["period_active"]:
+                st.caption("当前周期结束：" + rights["period_end"])
+            else:
+                st.caption("原付费周期尚未生效或已结束，当前按基础版解释权益。")
+            if rights["report_quota"]:
+                st.write(f"详细报告：已用 {rights['reports_used']} / {rights['report_quota']} 次，剩余 {rights['reports_remaining']} 次")
+            else:
+                st.caption("基础版不含详细报告额度，可查看月度收支汇总。")
             st.caption("关闭续费不退还既有扣费，当期权益继续有效。")
         else:
             st.info("当前没有会员记录。")

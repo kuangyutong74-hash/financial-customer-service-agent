@@ -3,8 +3,9 @@
 import json
 
 from app.agent import CustomerServiceAgent
-from app.db import PROJECT_ROOT, get_connection
+from app.db import PROJECT_ROOT, get_connection, initialize_database
 from app.load_fixture import load_fixture
+from app.membership import query_entitlements
 
 
 DEFAULT_WEB_DB = PROJECT_ROOT / "runtime" / "web.db"
@@ -13,7 +14,7 @@ DEFAULT_WEB_DB = PROJECT_ROOT / "runtime" / "web.db"
 def ensure_web_database():
     if not DEFAULT_WEB_DB.exists():
         fixture = json.loads(
-            (PROJECT_ROOT / "evaluation" / "fixtures.json").read_text(encoding="utf-8-sig")
+            (PROJECT_ROOT / "evaluation" / "membership_fixtures.json").read_text(encoding="utf-8-sig")
         )
         try:
             load_fixture(fixture, DEFAULT_WEB_DB)
@@ -25,6 +26,7 @@ def ensure_web_database():
                     raise
             finally:
                 connection.close()
+    initialize_database(DEFAULT_WEB_DB, seed=False)
     return DEFAULT_WEB_DB
 
 
@@ -49,8 +51,17 @@ def account_snapshot(db_path, actor_id):
         """, (actor_id,)).fetchall()
         return {
             "membership": dict(membership) if membership else None,
+            "entitlements": query_entitlements(actor_id, db_path),
             "refunds": [dict(row) for row in refunds],
             "tickets": [dict(row) for row in tickets],
         }
+    finally:
+        connection.close()
+
+
+def demo_users(db_path):
+    connection = get_connection(db_path)
+    try:
+        return [dict(row) for row in connection.execute("SELECT user_id, display_name FROM users ORDER BY user_id")]
     finally:
         connection.close()

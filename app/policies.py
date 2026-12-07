@@ -18,6 +18,8 @@ CONCEPTS = (
     ("退款", "退钱", "退费", "退回扣款"),
     ("到账", "打款", "退到卡", "退回账户"),
     ("工单", "人工", "核查", "投诉", "转接客服"),
+    ("套餐", "基础版", "标准会员", "高级会员", "免费版", "升级", "降级"),
+    ("额度", "次数", "报告", "用完", "分析报告"),
 )
 
 
@@ -38,6 +40,15 @@ def load_policies(policy_path=None):
         if item["policy_id"] in identifiers:
             raise ValueError("规则编号重复")
         identifiers.add(item["policy_id"])
+    # 套餐原文来自同一份机器可读目录，避免价格、权益和报告额度出现多份不同定义。
+    from app.membership import PLAN_PATH, load_plans
+    if path.resolve() == POLICY_PATH.resolve():
+        for plan in load_plans():
+            policies.append({
+                "policy_id": plan["policy_id"], "title": "账本通" + plan["name"] + "套餐",
+                "content": f"{plan['name']}每月{plan['fee_fen']}分，详细分析报告每会员周期{plan['report_quota']}次。"
+                           + "权益：" + "、".join(plan["features"]) + "。基础版月度收支汇总不占详细报告额度。",
+            })
     return policies
 
 

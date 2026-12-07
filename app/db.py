@@ -29,6 +29,7 @@ def initialize_database(db_path=None, seed=True):
 
     try:
         with connection:
+            connection.execute("BEGIN IMMEDIATE")
             connection.execute("""
                 CREATE TABLE IF NOT EXISTS users (
                     user_id TEXT PRIMARY KEY,
@@ -48,6 +49,27 @@ def initialize_database(db_path=None, seed=True):
                     FOREIGN KEY (user_id) REFERENCES users(user_id)
                 )
             """)
+
+            # 仅增加字段，不覆盖已有续费开关、退款、工单或使用量。
+            columns = {row[1] for row in connection.execute("PRAGMA table_info(memberships)")}
+            added_plan = "plan_id" not in columns
+            additions = {
+                "plan_id": "TEXT NOT NULL DEFAULT 'standard' CHECK (plan_id IN ('basic','standard','premium'))",
+                "period_start": "TEXT NOT NULL DEFAULT '2026-12-01T00:00:00+08:00'",
+                "period_end": "TEXT NOT NULL DEFAULT '2027-01-01T00:00:00+08:00'",
+                "reports_used": "INTEGER NOT NULL DEFAULT 0 CHECK (reports_used >= 0)",
+            }
+            for name, declaration in additions.items():
+                if name not in columns:
+                    connection.execute(f"ALTER TABLE memberships ADD COLUMN {name} {declaration}")
+            if added_plan:
+                if connection.execute("SELECT 1 FROM memberships WHERE fee_fen NOT IN (0,2900,5900)").fetchone():
+                    raise ValueError("旧会员费用无法映射套餐，请先人工核对数据")
+                connection.execute("""
+                    UPDATE memberships SET plan_id = CASE fee_fen
+                    WHEN 0 THEN 'basic' WHEN 5900 THEN 'premium' ELSE 'standard' END
+                """)
+                connection.execute("UPDATE memberships SET auto_renew=0 WHERE plan_id='basic'")
 
             if not seed:
                 return
