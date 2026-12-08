@@ -193,11 +193,12 @@ def _refund_eligibility(connection, actor_id, charge_id):
     if charge is None:
         return "NOT_FOUND", "未找到当前用户的扣费记录。", None
     existing = connection.execute("""
-        SELECT refund_id FROM refunds WHERE user_id = ? AND charge_id = ?
+        SELECT refund_id, status FROM refunds WHERE user_id = ? AND charge_id = ?
         AND status IN ('submitted', 'processing', 'succeeded')
     """, (actor_id, charge_id)).fetchone()
     if existing:
-        return "ALREADY_EXISTS", "该扣费已有退款申请，请查询进度，不能重复提交。", None
+        status_text = {'submitted': '已提交，尚未到账', 'processing': '处理中，尚未确认到账', 'succeeded': '退款已成功'}[existing['status']]
+        return "ALREADY_EXISTS", f"该扣费已有退款申请 {existing['refund_id']}，状态为 {existing['status']}（{status_text}），不能重复提交。", None
     if charge["status"] != "paid":
         return "BUSINESS_RULE_VIOLATION", "该扣费已退款，不能重复申请。", None
     local_zone = timezone(timedelta(hours=8))

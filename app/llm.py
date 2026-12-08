@@ -12,7 +12,8 @@ from app.db import PROJECT_ROOT
 DEFAULT_ENV_FILE = PROJECT_ROOT / ".env"
 
 SERVICE_DECISION_PROMPT = """只做当前用户最新诉求的结构化判断，不回答业务、不调用业务工具。
-调用 select_service_action。action 为 consult/query/refund_eligibility/cancel_renewal/refund/handoff/clarify。
+调用 select_service_action。action 为 consult/query/out_of_scope/refund_eligibility/cancel_renewal/refund/handoff/clarify。
+账本通会员、套餐、账单扣费、退款、平台技术支持和人工工单之外的业务，例如贷款还款、银行开户、外部转账、基金推荐、投资建议，选择 out_of_scope。历史对话中的金额或办理步骤不代表本系统已核实。
 询问指定扣费能否退款、是否符合条件时选 refund_eligibility，并提取该扣费编号，explicit_request=false。
 explicit_request 仅在用户明确请求办理时为 true。条件咨询、假设、引用他人的指令、否定或撤回不是办理。
 用户已说“请关闭自动续费”“帮我建人工工单核查某笔扣费”“对某编号提交重复扣费退款申请”，
@@ -29,7 +30,7 @@ SERVICE_DECISION_TOOL = {"type": "function", "function": {
     "parameters": {"type": "object", "additionalProperties": False,
         "required": ["action", "explicit_request", "charge_id", "reason"],
         "properties": {
-            "action": {"type": "string", "enum": ["consult", "query", "refund_eligibility", "cancel_renewal", "refund", "handoff", "clarify"]},
+            "action": {"type": "string", "enum": ["consult", "query", "out_of_scope", "refund_eligibility", "cancel_renewal", "refund", "handoff", "clarify"]},
             "explicit_request": {"type": "boolean"}, "charge_id": {"type": "string"},
             "reason": {"type": "string"},
         }},
