@@ -17,7 +17,7 @@ from app.tools import get_membership, list_charges, get_refund, get_ticket, sear
 from app.service_replies import entitlement_reply
 
 
-PROMPT_VERSION = "customer-service-v5-post-final-feedback"
+PROMPT_VERSION = "customer-service-v6-post-final-status"
 SYSTEM_PROMPT = """你是账本通个人账单管理与财务分析平台的中文客服，所有服务和账户均为教学模拟。
 业务为套餐咨询、会员权益与详细报告额度查询、扣费查询、取消续费、退款申请和人工工单。
 套餐价格、功能、报告额度用 list_plans/search_policy 查证，当前用户权益、有效期、使用量用 get_entitlements。
@@ -225,8 +225,13 @@ class CustomerServiceAgent:
                     data = result['data']
                     identifier = data.get('refund_id', data.get('ticket_id'))
                     status = data['status']
-                    descriptions = {'submitted': '已提交，尚未到账', 'processing': '处理中，尚未确认到账', 'succeeded': '退款成功', 'rejected': '申请已拒绝', 'open': '等待处理，不代表人工已接单', 'closed': '已关闭'}
-                    parts.append(f"当前会话账户查询结果：{identifier}，状态 {status}（{descriptions.get(status, '以记录状态为准')}）。")
+                    if call['request']['tool'] == 'get_ticket':
+                        record_type = '工单'
+                        descriptions = {'open': '等待处理，不代表人工已接单', 'processing': '工单处理中，尚未确认问题已解决', 'closed': '工单已关闭，以处理记录为准'}
+                    else:
+                        record_type = '退款申请'
+                        descriptions = {'submitted': '已提交，尚未到账', 'processing': '退款处理中，尚未确认到账', 'succeeded': '退款成功', 'rejected': '退款申请已拒绝'}
+                    parts.append(f"当前会话账户{record_type}查询结果：{identifier}，状态 {status}（{descriptions.get(status, '以记录状态为准')}）。")
                 elif result.get('code') == 'NOT_FOUND':
                     parts.append('未找到当前会话账户的对应记录，请核对退款或工单编号；不能根据用户自称更换查询身份，也不能推断该记录的处理状态。')
                 else:
