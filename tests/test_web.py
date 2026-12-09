@@ -111,6 +111,17 @@ class WebTests(unittest.TestCase):
             self.start()
         self.assertIn("DEEPSEEK_API_KEY", self.app.error[0].value)
 
+    def test_runtime_failure_displays_handoff_summary_without_writing_ticket(self):
+        self.start()
+        with patch.object(self.client, 'complete', side_effect=ModelError('模型网络请求失败')):
+            self.app.chat_input[0].set_value('我之前说的扣费问题还没有解决').run()
+        self.assertEqual(len(self.app.exception), 0)
+        self.assertIn('处理与交接摘要', [item.label for item in self.app.expander])
+        summary = self.app.session_state['service_session']['resolution_summary']
+        self.assertTrue(summary['known_facts'])
+        self.assertTrue(summary['pending_items'])
+        self.assertEqual(self.scalar('SELECT COUNT(*) FROM tickets'), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

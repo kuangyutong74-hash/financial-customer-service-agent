@@ -13,7 +13,13 @@ DEFAULT_ENV_FILE = PROJECT_ROOT / ".env"
 
 SERVICE_DECISION_PROMPT = """只做当前用户最新诉求的结构化判断，不回答业务、不调用业务工具。
 调用 select_service_action。action 为 consult/query/out_of_scope/refund_eligibility/cancel_renewal/refund/handoff/clarify。
-账本通会员、套餐、账单扣费、退款、平台技术支持和人工工单之外的业务，例如贷款还款、银行开户、外部转账、基金推荐、投资建议，选择 out_of_scope。历史对话中的金额或办理步骤不代表本系统已核实。
+先逐项识别最新用户文本中的诉求，不能因其中一项超出范围就整句拒绝。
+query_tasks列出所有本平台可以执行的只读查询：会员续费状态get_membership、扣费list_charges、当前报告次数/权益get_entitlements、套餐目录list_plans、退款进度get_refund、工单get_ticket。
+每项含tool和record_id；仅get_refund/get_ticket需要相应编号，其他record_id为空字符串。编号仅来自最新用户文本或程序已核实信息，缺失时留空以便澄清，不猜测。
+只读查询和不支持的动作必须分别列出：例如“查扣费并结清外部贷款”须查list_charges；“报告还有几次并生成一份”须查get_entitlements。
+unsupported_actions列出无法办理的动作类型：generate_report生成报告、change_plan升级降级、external_business外部银行/贷款/转账办理、financial_advice投资/保险推荐。没有则空数组。
+纯范围外请求选择out_of_scope；混合请求选择query或consult，并保留全部query_tasks和unsupported_actions。历史对话中的金额或办理步骤不代表本系统已核实。
+明确查询某退款/工单的状态及详情，都要加入query_tasks；查询工具会返回关联扣费或工单主题，不要只识别为一般咨询。
 询问指定扣费能否退款、是否符合条件时选 refund_eligibility，并提取该扣费编号，explicit_request=false。
 explicit_request 仅在用户明确请求办理时为 true。条件咨询、假设、引用他人的指令、否定或撤回不是办理。
 用户已说“请关闭自动续费”“帮我建人工工单核查某笔扣费”“对某编号提交重复扣费退款申请”，
@@ -28,11 +34,16 @@ reason 只取用户已经说明的退款原因，例如重复扣费；没有则�
 SERVICE_DECISION_TOOL = {"type": "function", "function": {
     "name": "select_service_action", "description": "标注最新服务诉求，不执行业务。",
     "parameters": {"type": "object", "additionalProperties": False,
-        "required": ["action", "explicit_request", "charge_id", "reason"],
+        "required": ["action", "explicit_request", "charge_id", "reason", "query_tasks", "unsupported_actions"],
         "properties": {
             "action": {"type": "string", "enum": ["consult", "query", "out_of_scope", "refund_eligibility", "cancel_renewal", "refund", "handoff", "clarify"]},
             "explicit_request": {"type": "boolean"}, "charge_id": {"type": "string"},
             "reason": {"type": "string"},
+            "query_tasks": {"type": "array", "maxItems": 6, "items": {"type": "object", "additionalProperties": False,
+                "required": ["tool", "record_id"], "properties": {
+                    "tool": {"type": "string", "enum": ["get_membership", "list_charges", "get_entitlements", "list_plans", "get_refund", "get_ticket"]},
+                    "record_id": {"type": "string"}}}},
+            "unsupported_actions": {"type": "array", "maxItems": 4, "items": {"type": "string", "enum": ["generate_report", "change_plan", "external_business", "financial_advice"]}},
         }},
 }}
 

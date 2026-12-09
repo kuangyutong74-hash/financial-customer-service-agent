@@ -106,6 +106,18 @@ def main():
                 if turn.get("policy_refs"):
                     st.caption("本轮检索依据：" + "、".join(turn["policy_refs"]))
 
+        summary = session.get('resolution_summary')
+        if summary:
+            with st.expander('处理与交接摘要', expanded=True):
+                st.write('无法继续的原因：' + summary['reason'])
+                st.write('已知信息：')
+                for item in summary['known_facts']:
+                    st.write('• ' + item)
+                st.write('待办事项：')
+                for item in summary['pending_items']:
+                    st.write('• ' + item)
+                st.info(summary['next_step'])
+                st.caption('摘要不代表已建工单或人工已接单；申请平台工单仍须确认。')
         pending = session["pending_operation"]
         if pending:
             validation = check_confirmation(session, pending["confirmation_id"], db_path)
