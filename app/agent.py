@@ -17,9 +17,10 @@ from app.tools import get_membership, list_charges, get_refund, get_ticket, sear
 from app.service_replies import query_reply, SCOPE_LIMITS
 from app.handoff import unresolved_summary, render_summary
 from app.query_guards import record_queries, needs_summary_data, requests_membership_charges, normalize_record_query, summary_consultation
+from app.query_guards import explicit_account_queries, query_coverage
 
 
-PROMPT_VERSION = "customer-service-v10-query-boundaries-recovery"
+PROMPT_VERSION = "customer-service-v11-query-coverage-experiment"
 SYSTEM_PROMPT = """你是账本通个人账单管理与财务分析平台的中文客服，所有服务和账户均为教学模拟。
 业务为套餐咨询、会员权益与详细报告额度查询、扣费查询、取消续费、退款申请和人工工单。
 套餐价格、功能、报告额度用 list_plans/search_policy 查证，当前用户权益、有效期、使用量用 get_entitlements。
@@ -189,7 +190,7 @@ class CustomerServiceAgent:
             raise ModelError("本轮诉求判断格式无效，未生成或执行办理，请重试。") from None
         metadata[-1]["decision"] = decision
         tasks = list(tasks)
-        for fallback in record_queries(message):
+        for fallback in record_queries(message) + explicit_account_queries(message):
             if fallback not in tasks and len(tasks) < 6:
                 # 同类空编号用明确编号补齐；只读且仍按会话身份查询。
                 tasks = [task for task in tasks if not (task['tool'] == fallback['tool'] and not task['record_id'])]
@@ -309,6 +310,7 @@ class CustomerServiceAgent:
         if not error_code:
             planned = {task['tool'] for task in session.get('query_plan', [])}
             canonical = planned | ({'get_refund', 'get_ticket', 'get_entitlements', 'list_plans'} if ui_action is None else set())
+            canonical |= {c['request']['tool'] for c in calls if c.get('request', {}).get('tool') in ('get_membership', 'list_charges')}
             canonical |= {call['request']['tool'] for call in calls if call.get('result', {}).get('code') == 'UNSUPPORTED_DATA_SOURCE' and 'request' in call}
             parts = []
             for call in calls:
@@ -320,7 +322,9 @@ class CustomerServiceAgent:
                         refs.update(call['result']['data']['policy_refs'])
             if parts:
                 # 所有查询块相加，不让后一个结果覆盖前一个；办理卡片仍保留。
-                reply = '\n\n'.join(parts + ([reply] if ui_action is not None or session.get('preserve_service_reply') else []))
+                control_event = bool(session['messages'] and session['messages'][-1].get('content', '').startswith('[程序事件]'))
+                keep_reply = ui_action is not None or session.get('preserve_service_reply') or control_event
+                reply = '\n\n'.join(parts + ([reply] if keep_reply else []))
             notes = session.get('query_notes', [])
             if notes:
                 remaining_notes = [note for note in dict.fromkeys(notes) if note not in reply]
@@ -349,6 +353,7 @@ class CustomerServiceAgent:
             "error_code": error_code,
             "resolution_summary": copy.deepcopy(summary),
             "query_plan": copy.deepcopy(session.get('query_plan', [])),
+            "query_coverage": query_coverage(session.get('query_plan', []), calls),
             "unsupported_actions": list(session.get('scope_limits', [])),
         }
         from pathlib import Path
@@ -358,7 +363,8 @@ class CustomerServiceAgent:
         path.write_text(json.dumps(trace, ensure_ascii=False, indent=2), encoding="utf-8")
         return {"reply": reply, "state": session, "tool_calls": calls, "policy_refs": sorted(refs),
                 "ui_action": ui_action, "trace_path": str(path), "error_code": error_code,
-                "resolution_summary": copy.deepcopy(summary)}
+                "resolution_summary": copy.deepcopy(summary),
+                "query_coverage": query_coverage(session.get('query_plan', []), calls)}
 
     def respond(self, session, message):
         if not isinstance(message, str) or not message.strip():

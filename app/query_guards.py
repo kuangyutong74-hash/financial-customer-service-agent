@@ -45,3 +45,38 @@ def needs_summary_data(message):
 
 def requests_membership_charges(message):
     return bool(re.search(r'(?:会员|续费|套餐|平台).{0,6}(?:扣费|收费|费用|账单)|扣.{0,3}会员费|(?:扣费|会员费).{0,8}(?:记录|明细|查)', message))
+
+
+def explicit_account_queries(message):
+    """只补齐当前文本明确的只读请求，不推断办理、假设或历史诉求。"""
+    tasks = []
+    for clause in re.split(r'[，,。！？；;\n]', message):
+        if re.search(r'不要|别|不用|无需|不必|先不|如果|假如|例如|比如|[“”「」"]', clause):
+            continue
+        if not re.search(r'查|看看|看一下', clause):
+            continue
+        names = []
+        if requests_membership_charges(clause) and not needs_summary_data(clause):
+            names.append('list_charges')
+        if re.search(r'自动续费.{0,6}(?:状态|开关|开着|开启|关闭)', clause):
+            names.append('get_membership')
+        if re.search(r'(?:详细报告|报告).{0,6}(?:额度|剩余|次数)', clause):
+            names.append('get_entitlements')
+        for name in names:
+            task = {'tool': name, 'record_id': ''}
+            if task not in tasks:
+                tasks.append(task)
+    return tasks
+
+
+def query_coverage(plan, calls):
+    """只证明规划查询是否执行，不宣称覆盖了用户的全部自然语言诉求。"""
+    rows = []
+    for task in plan:
+        matches = [c for c in calls if c.get('request', {}).get('tool') == task['tool'] and
+                   (not task['record_id'] or task['record_id'] in c['request'].get('arguments', {}).values())]
+        code = matches[-1]['result'].get('code') if matches else None
+        status = ('answered' if code == 'OK' else 'not_found' if code == 'NOT_FOUND' else
+                  'failed' if matches else 'needs_information' if task['tool'] in ('get_ticket', 'get_refund') else 'unexecuted')
+        rows.append({**task, 'status': status, 'result_code': code})
+    return rows
