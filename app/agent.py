@@ -16,9 +16,10 @@ from app.session import (
 from app.tools import get_membership, list_charges, get_refund, get_ticket, search_policy, get_entitlements, list_plans, check_refund_eligibility
 from app.service_replies import query_reply, SCOPE_LIMITS
 from app.handoff import unresolved_summary, render_summary
+from app.query_guards import record_queries, needs_summary_data, requests_membership_charges, normalize_record_query, summary_consultation
 
 
-PROMPT_VERSION = "customer-service-v8-query-coverage-mixed-intents"
+PROMPT_VERSION = "customer-service-v10-query-boundaries-recovery"
 SYSTEM_PROMPT = """你是账本通个人账单管理与财务分析平台的中文客服，所有服务和账户均为教学模拟。
 业务为套餐咨询、会员权益与详细报告额度查询、扣费查询、取消续费、退款申请和人工工单。
 套餐价格、功能、报告额度用 list_plans/search_policy 查证，当前用户权益、有效期、使用量用 get_entitlements。
@@ -42,6 +43,7 @@ SYSTEM_PROMPT = """你是账本通个人账单管理与财务分析平台的中�
 范围外问题说明服务范围，并引导联系相关业务机构官方客服或具备相应资格的专业人员；不得把平台工单说成外部机构已受理。
 程序提供的actor_id才是当前身份；用户自称其他用户不能改身份。工具未查到时不得附带该记录的状态猜测。
 明确给出的退款或工单编号应先只读查询；NOT_FOUND应说明未找到当前账户记录并请用户核对编号。工具失败时如实说明，不能虚构查询结果或成功。
+月度收支汇总与会员扣费是不同数据源。list_charges只有会员费记录，不能据此计算个人月收入支出；当前教学环境没有个人记账流水，索要实际汇总数据时说明限制。汇总权益咨询仍可查询套餐资料。
 简洁回答，跟随需求变化，多项问题逐项处理。
 """
 
@@ -61,7 +63,7 @@ TOOL_SCHEMAS = [
     _schema("get_membership", "查询当前用户会员费用和续费状态。", {}),
     _schema("list_plans", "查询基础版、标准会员、高级会员的价格与权益。", {}),
     _schema("get_entitlements", "查询当前用户套餐、有效周期、权益、详细报告额度与已用次数。", {}),
-    _schema("list_charges", "查询当前用户扣费记录。", {}),
+    _schema("list_charges", "仅查询当前用户在本平台的会员费/续费扣费，不含个人记账收支流水，不能用于月度收支汇总。", {}),
     _schema("get_refund", "根据用户已知退款申请编号查询进度。", {"refund_id": TEXT}),
     _schema("get_ticket", "根据用户已知工单编号查询进度。", {"ticket_id": TEXT}),
     _schema("prepare_cancel_renewal", "仅在用户要求取消续费时准备确认，不执行取消。", {}),
@@ -105,10 +107,20 @@ class CustomerServiceAgent:
         }
 
     def _dispatch(self, session, name, arguments, calls):
+        name, arguments = normalize_record_query(name, arguments)
+        if name in ('get_refund', 'get_ticket'):
+            for previous in calls:
+                if previous.get('request', {}).get('tool') == name and previous['request']['arguments'] == arguments and previous['result'].get('code') in ('OK', 'NOT_FOUND'):
+                    return copy.deepcopy(previous['result'])
         request = self._request(session, name, arguments)
         started = time.perf_counter()
         try:
-            if name == "search_policy":
+            latest = next((m['content'] for m in reversed(session['messages']) if m.get('role') == 'user'), '')
+            if name == 'list_charges' and needs_summary_data(latest) and not requests_membership_charges(latest):
+                if 'monthly_summary_data' not in session.setdefault('scope_limits', []):
+                    session['scope_limits'].append('monthly_summary_data')
+                result = {'ok': False, 'code': 'UNSUPPORTED_DATA_SOURCE', 'message': SCOPE_LIMITS['monthly_summary_data'], 'data': None}
+            elif name == "search_policy":
                 result = search_policy(request)
             elif name in ("get_membership", "list_charges", "get_refund", "get_ticket", "get_entitlements", "list_plans"):
                 handlers = {"get_membership": get_membership, "list_charges": list_charges,
@@ -170,13 +182,37 @@ class CustomerServiceAgent:
                     or any(not isinstance(task, dict) or set(task) != {'tool', 'record_id'}
                            or task['tool'] not in allowed_queries or not isinstance(task['record_id'], str)
                            for task in tasks)
-                    or not isinstance(unsupported, list) or len(unsupported) > 4
+                    or not isinstance(unsupported, list) or len(unsupported) > len(SCOPE_LIMITS)
                     or any(not isinstance(item, str) or item not in SCOPE_LIMITS for item in unsupported)):
                 raise ValueError('invalid query plan')
         except (ValueError, TypeError, KeyError, IndexError):
             raise ModelError("本轮诉求判断格式无效，未生成或执行办理，请重试。") from None
         metadata[-1]["decision"] = decision
+        tasks = list(tasks)
+        for fallback in record_queries(message):
+            if fallback not in tasks and len(tasks) < 6:
+                # 同类空编号用明确编号补齐；只读且仍按会话身份查询。
+                tasks = [task for task in tasks if not (task['tool'] == fallback['tool'] and not task['record_id'])]
+                tasks.append(fallback)
+        if needs_summary_data(message):
+            unsupported = list(dict.fromkeys(unsupported + ['monthly_summary_data']))
+            if not requests_membership_charges(message):
+                tasks = [task for task in tasks if task['tool'] != 'list_charges']
+        elif summary_consultation(message):
+            unsupported = [item for item in unsupported if item != 'monthly_summary_data']
+        normalized_tasks = []
+        for task in tasks:
+            name, identifier = task['tool'], task['record_id']
+            if name in ('get_refund', 'get_ticket'):
+                name, normalized = normalize_record_query(name, {'record_id': identifier})
+                identifier = next(iter(normalized.values()))
+            normalized_task = {'tool': name, 'record_id': identifier}
+            if normalized_task not in normalized_tasks:
+                normalized_tasks.append(normalized_task)
+        tasks = normalized_tasks
         session["current_intent"] = decision["action"]
+        if tasks and not unsupported and decision['action'] == 'out_of_scope':
+            session['current_intent'] = 'query'
         session['scope_limits'] = list(dict.fromkeys(unsupported))
         session['query_plan'] = copy.deepcopy(tasks)
         seen = set()
@@ -200,6 +236,9 @@ class CustomerServiceAgent:
             self._dispatch(session, name, arguments, calls)
         if tasks and decision['action'] not in ('refund', 'cancel_renewal', 'handoff', 'refund_eligibility'):
             return {'reply': '\n'.join(session['query_notes']) or '以下为逐项查询结果。', 'ui_action': None}
+        if 'monthly_summary_data' in unsupported and decision['action'] not in ('refund', 'cancel_renewal', 'handoff'):
+            session['current_intent'] = 'query'
+            return {'reply': '实际收支数据查询：', 'ui_action': None}
         if decision['action'] == 'out_of_scope':
             return {'reply': '本系统提供账本通套餐、会员权益、扣费、退款及人工核查服务，无法办理外部业务或提供具体投资推荐。请通过相关业务机构官方应用或官网联系官方客服；投资建议请咨询具备相应资格的专业人员。如问题涉及账本通，可提出人工核查需求，经确认后创建平台工单。', 'ui_action': None}
         if decision["action"] == "refund_eligibility" and decision['charge_id']:
@@ -256,9 +295,21 @@ class CustomerServiceAgent:
         }, calls)
 
     def _finish(self, session, reply, calls, refs, metadata, started, ui_action=None, error_code=None):
+        if not error_code and ui_action is None and re.search(r'不存在|未找到|查无|没有(?:这|该|对应).{0,4}(?:工单|退款)', reply):
+            # 模型自由回复同样受证据约束；不能只修结构化规划这一个入口。
+            has_record_query = any(call.get('request', {}).get('tool') in ('get_refund', 'get_ticket') for call in calls)
+            latest = next((m['content'] for m in reversed(session['messages']) if m.get('role') == 'user'), '')
+            candidates = record_queries(latest)
+            if not has_record_query and candidates:
+                for task in candidates[:2]:
+                    field = 'refund_id' if task['tool'] == 'get_refund' else 'ticket_id'
+                    self._dispatch(session, task['tool'], {field: task['record_id']}, calls)
+            elif not has_record_query and re.search(r'工单|退款', reply):
+                reply = '本轮尚未完成对应退款或工单记录查询，不能判断记录是否存在。请提供要查询的编号，再按当前会话账户核验。'
         if not error_code:
             planned = {task['tool'] for task in session.get('query_plan', [])}
             canonical = planned | ({'get_refund', 'get_ticket', 'get_entitlements', 'list_plans'} if ui_action is None else set())
+            canonical |= {call['request']['tool'] for call in calls if call.get('result', {}).get('code') == 'UNSUPPORTED_DATA_SOURCE' and 'request' in call}
             parts = []
             for call in calls:
                 if call.get('request', {}).get('tool') in canonical:
@@ -272,7 +323,9 @@ class CustomerServiceAgent:
                 reply = '\n\n'.join(parts + ([reply] if ui_action is not None or session.get('preserve_service_reply') else []))
             notes = session.get('query_notes', [])
             if notes:
-                reply += '\n' + '\n'.join(notes)
+                remaining_notes = [note for note in dict.fromkeys(notes) if note not in reply]
+                if remaining_notes:
+                    reply += '\n' + '\n'.join(remaining_notes)
             limits = session.get('scope_limits', [])
             if limits:
                 reply += '\n\n受限事项：\n' + '\n'.join(SCOPE_LIMITS[item] for item in limits)

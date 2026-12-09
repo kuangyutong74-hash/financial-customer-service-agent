@@ -4,7 +4,17 @@ import re
 
 
 def unresolved_summary(session, calls, error_code=None):
-    failures = [call['result'] for call in calls if call.get('result', {}).get('code') not in (None, 'OK')]
+    latest_results = {}
+    for index, call in enumerate(calls):
+        request = call.get('request', {})
+        tool = request.get('tool')
+        # 规则检索按本轮最终检索结果判断恢复；具体业务查询必须绑定相同参数。
+        binding = ('search_policy',) if tool == 'search_policy' else (tool, json.dumps(request.get('arguments', {}), sort_keys=True)) if tool else ('control', index)
+        result = call.get('result', {})
+        if tool == 'search_policy' and result.get('ok') and not result.get('data', {}).get('items'):
+            continue  # 空检索不能证明原故障已恢复且已有可靠依据。
+        latest_results[binding] = result
+    failures = [result for result in latest_results.values() if result.get('code') not in (None, 'OK')]
     if session.get('current_intent') == 'out_of_scope':
         reason = '请求超出账本通的服务范围或办理权限。'
         pending = ['由相关业务机构核实该请求的业务条件和处理渠道。']

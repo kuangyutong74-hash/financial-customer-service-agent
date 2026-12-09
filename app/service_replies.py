@@ -34,9 +34,13 @@ def query_reply(call):
         return '当前账户扣费记录：\n' + ('\n'.join(
             f"- {row['charge_id']}：{row['amount_fen']/100:g} 元，时间 {row['charged_at']}，状态 {row['status']}。"
             for row in data['charges']) or '暂无扣费记录。')
-    return '套餐比较：\n' + '\n'.join(
+    reply = '套餐比较：\n' + '\n'.join(
         f"- {plan['name']}：{plan['fee_fen']/100:g} 元/会员周期，详细报告 {plan['report_quota']} 次/周期；权益：{'、'.join(plan['features'])}。"
         for plan in data['plans'])
+    basic = next((plan for plan in data['plans'] if plan['plan_id'] == 'basic'), None)
+    if basic and basic['fee_fen'] == 0 and '月度收支汇总' in basic['features']:
+        reply += '\n如果只需要月度收支汇总，免费基础版就够用，无需购买付费会员；月度收支汇总不占用详细分析报告额度。'
+    return reply
 
 
 SCOPE_LIMITS = {
@@ -44,6 +48,7 @@ SCOPE_LIMITS = {
     'change_plan': '本系统暂不支持实际升级或降级套餐，只能查询和解释权益；如需平台人工核查，可提出工单申请并确认。',
     'external_business': '无法办理外部银行或贷款业务（包括还款、结清、开户、转账）；请通过相关机构官方应用或官网联系官方客服，本平台不能代为办理或转交。',
     'financial_advice': '不提供具体投资或保险产品推荐；请咨询具备相应资格的专业人员或相关机构官方客服。',
+    'monthly_summary_data': '账本通基础版支持月度收支汇总，且不占用详细分析报告额度。但当前教学模拟数据库没有个人记账流水，无法查询或计算你的实际月度收入、支出及汇总；不能用会员扣费明细代替收支汇总。若需核查平台的汇总功能，可申请人工核查工单，经确认后创建。',
 }
 
 
