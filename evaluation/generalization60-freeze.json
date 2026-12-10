@@ -1,0 +1,17 @@
+{
+  "dataset_sha256": "361f829aa7c89bb78b06b4ac1dcf8480eeaaa892554f325b8131b64bcd98ff1b",
+  "count": 60,
+  "groups": {
+    "facts": 10,
+    "mixed": 10,
+    "context": 10,
+    "missing": 10,
+    "abnormal": 10,
+    "boundaries": 10
+  },
+  "baseline": "31ee24b",
+  "candidate": "97cdbd4",
+  "clock": "2026-12-10T10:00:00+08:00",
+  "label": "开发者自建泛化评测；非独立盲测",
+  "pre_run_validation": "Corrected duplicate-refund expectation and added one confirmed write before any model evaluation"
+}

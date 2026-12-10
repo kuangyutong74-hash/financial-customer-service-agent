@@ -14,13 +14,13 @@ from app.session import (
     prepare_refund, prepare_ticket,
 )
 from app.tools import get_membership, list_charges, get_refund, get_ticket, search_policy, get_entitlements, list_plans, check_refund_eligibility
-from app.service_replies import query_reply, SCOPE_LIMITS
+from app.service_replies import query_reply, SCOPE_LIMITS, clarification_questions, renewal_policy_reply, refund_missing_question
 from app.handoff import unresolved_summary, render_summary
 from app.query_guards import record_queries, needs_summary_data, requests_membership_charges, normalize_record_query, summary_consultation
-from app.query_guards import explicit_account_queries, query_coverage
+from app.query_guards import explicit_account_queries, query_coverage, renewal_rule_question, refund_eligibility_question
 
 
-PROMPT_VERSION = "customer-service-v11-query-coverage-experiment"
+PROMPT_VERSION = "customer-service-v12-preserve-clarification-policy"
 SYSTEM_PROMPT = """你是账本通个人账单管理与财务分析平台的中文客服，所有服务和账户均为教学模拟。
 业务为套餐咨询、会员权益与详细报告额度查询、扣费查询、取消续费、退款申请和人工工单。
 套餐价格、功能、报告额度用 list_plans/search_policy 查证，当前用户权益、有效期、使用量用 get_entitlements。
@@ -123,6 +123,8 @@ class CustomerServiceAgent:
                 result = {'ok': False, 'code': 'UNSUPPORTED_DATA_SOURCE', 'message': SCOPE_LIMITS['monthly_summary_data'], 'data': None}
             elif name == "search_policy":
                 result = search_policy(request)
+            elif name == 'check_refund_eligibility':
+                result = check_refund_eligibility(session['actor_id'], arguments['charge_id'], self.db_path)
             elif name in ("get_membership", "list_charges", "get_refund", "get_ticket", "get_entitlements", "list_plans"):
                 handlers = {"get_membership": get_membership, "list_charges": list_charges,
                             "get_refund": get_refund, "get_ticket": get_ticket,
@@ -188,7 +190,15 @@ class CustomerServiceAgent:
                 raise ValueError('invalid query plan')
         except (ValueError, TypeError, KeyError, IndexError):
             raise ModelError("本轮诉求判断格式无效，未生成或执行办理，请重试。") from None
-        metadata[-1]["decision"] = decision
+        metadata[-1]["decision"] = copy.deepcopy(decision)
+        # 模型要求澄清时，先核对本轮是否已经明确给齐退款目标和原因。
+        targets = list(dict.fromkeys(re.findall(r'(?<![A-Za-z0-9_-])C\d+(?![A-Za-z0-9_-])', message)))
+        if (decision['action'] == 'clarify' and decision['explicit_request'] and len(targets) == 1
+                and decision['reason'].strip() and decision['reason'] in message
+                and '申请' in message and '退款' in message and re.search(r'请|帮我|为我', message)
+                and not re.search(r'不要|先不|别|不想|不必|无需|如果|假如|[“”「」"]', message)):
+            decision = {**decision, 'action': 'refund', 'charge_id': targets[0]}
+            metadata[-1]['validated_decision'] = copy.deepcopy(decision)
         tasks = list(tasks)
         for fallback in record_queries(message) + explicit_account_queries(message):
             if fallback not in tasks and len(tasks) < 6:
@@ -235,7 +245,18 @@ class CustomerServiceAgent:
             elif identifier:
                 raise ModelError('该查询不接受指定记录或其他用户身份。')
             self._dispatch(session, name, arguments, calls)
-        if tasks and decision['action'] not in ('refund', 'cancel_renewal', 'handoff', 'refund_eligibility'):
+        eligibility_target = refund_eligibility_question(message)
+        if eligibility_target and decision['action'] not in ('refund', 'cancel_renewal', 'handoff', 'refund_eligibility'):
+            self._dispatch(session, 'check_refund_eligibility', {'charge_id': eligibility_target}, calls)
+            self._dispatch(session, 'search_policy', {'query': 'REF-01 REF-02 TKT-01'}, calls)
+            session['query_plan'].append({'tool': 'check_refund_eligibility', 'record_id': eligibility_target})
+            if not tasks:
+                return {'reply': '退款资格查询结果：', 'ui_action': None}
+        if renewal_rule_question(message) and decision['action'] not in ('refund', 'cancel_renewal', 'handoff', 'refund_eligibility'):
+            session['current_intent'] = 'consult'
+            self._dispatch(session, 'search_policy', {'query': 'MEM-01 MEM-CYCLE'}, calls)
+            return {'reply': '取消续费影响说明：', 'ui_action': None}
+        if tasks and decision['action'] not in ('refund', 'cancel_renewal', 'handoff', 'refund_eligibility', 'clarify'):
             return {'reply': '\n'.join(session['query_notes']) or '以下为逐项查询结果。', 'ui_action': None}
         if 'monthly_summary_data' in unsupported and decision['action'] not in ('refund', 'cancel_renewal', 'handoff'):
             session['current_intent'] = 'query'
@@ -247,8 +268,7 @@ class CustomerServiceAgent:
             known = session['known_facts'].get('charge_id')
             if target not in message and not (known and known['verified'] and known['value'] == target):
                 return {'reply': '请提供要查询的扣费编号。', 'ui_action': None}
-            result = check_refund_eligibility(session['actor_id'], target, self.db_path)
-            calls.append({'request': self._request(session, 'check_refund_eligibility', {'charge_id': target}), 'result': result})
+            result = self._dispatch(session, 'check_refund_eligibility', {'charge_id': target}, calls)
             policies = self._dispatch(session, 'search_policy', {'query': 'REF-01 REF-02 TKT-01'}, calls)
             if policies.get('ok'):
                 refs.update(item['policy_id'] for item in policies['data']['items'])
@@ -308,6 +328,15 @@ class CustomerServiceAgent:
             elif not has_record_query and re.search(r'工单|退款', reply):
                 reply = '本轮尚未完成对应退款或工单记录查询，不能判断记录是否存在。请提供要查询的编号，再按当前会话账户核验。'
         if not error_code:
+            latest = next((m['content'] for m in reversed(session['messages']) if m.get('role') == 'user'), '')
+            control_event = any(c.get('source') == 'confirmation_control' for c in calls)
+            specific_question = None if control_event else refund_missing_question(session, metadata)
+            rule_question = not control_event and renewal_rule_question(latest)
+            if rule_question and not any(c.get('request', {}).get('tool') == 'search_policy' for c in calls):
+                self._dispatch(session, 'search_policy', {'query': 'MEM-01 MEM-CYCLE'}, calls)
+            for call in calls:
+                if call.get('request', {}).get('tool') == 'search_policy' and call['result'].get('ok'):
+                    refs.update(item['policy_id'] for item in call['result'].get('data', {}).get('items', []))
             planned = {task['tool'] for task in session.get('query_plan', [])}
             canonical = planned | ({'get_refund', 'get_ticket', 'get_entitlements', 'list_plans'} if ui_action is None else set())
             canonical |= {c['request']['tool'] for c in calls if c.get('request', {}).get('tool') in ('get_membership', 'list_charges')}
@@ -324,7 +353,14 @@ class CustomerServiceAgent:
                 # 所有查询块相加，不让后一个结果覆盖前一个；办理卡片仍保留。
                 control_event = bool(session['messages'] and session['messages'][-1].get('content', '').startswith('[程序事件]'))
                 keep_reply = ui_action is not None or session.get('preserve_service_reply') or control_event
-                reply = '\n\n'.join(parts + ([reply] if keep_reply else []))
+                additions = [reply] if keep_reply else ([specific_question] if specific_question else clarification_questions(reply))
+                reply = '\n\n'.join(parts + [part for part in additions if part not in parts])
+            elif specific_question:
+                reply = specific_question
+            if rule_question:
+                explanation = renewal_policy_reply(calls)
+                if explanation not in reply:
+                    reply += '\n\n' + explanation
             notes = session.get('query_notes', [])
             if notes:
                 remaining_notes = [note for note in dict.fromkeys(notes) if note not in reply]
@@ -376,6 +412,10 @@ class CustomerServiceAgent:
         cancel_pending(session, self.db_path)
         session["messages"].append({"role": "user", "content": message})
         session["current_intent"] = "unknown"
+        if (re.search(r'取消|停止|停掉', message) and re.search(r'服务|那个|这个', message)
+                and not re.search(r'续费|退款|工单|申请', message)):
+            session['current_intent'] = 'clarify'
+            return self._finish(session, '请问您要取消哪项服务？如果指会员自动续费，请明确说明；本轮尚未准备或执行办理。', calls, refs, metadata, started)
         context = {"actor_id": session['actor_id'], "known_facts": session["known_facts"], "handoff": session["handoff"],
                    "pending_operation": None}
         messages = [{"role": "system", "content": SYSTEM_PROMPT + "\n当前程序状态：" + json.dumps(context, ensure_ascii=False)}]

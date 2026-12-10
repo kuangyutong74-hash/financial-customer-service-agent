@@ -1,9 +1,77 @@
 """从已核实工具结果生成权益事实，避免把周期边界说成续期承诺。"""
+import re
+
+
+def refund_missing_question(session, metadata):
+    """按已声明字段生成澄清，不依赖模型草稿的问号、列表或措辞。"""
+    if session.get('current_intent') != 'clarify':
+        return None
+    user_texts = [m['content'] for m in session['messages'] if m.get('role') == 'user']
+    latest = user_texts[-1] if user_texts else ''
+    if not re.search(r'退款|退钱|退掉', latest) or re.search(r'不要|先不|别|不想|撤回|如果|假如|[“”「」"]', latest):
+        return None
+    decision = next((m.get('validated_decision', m['decision']) for m in reversed(metadata) if 'decision' in m), {})
+    targets = list(dict.fromkeys(re.findall(r'(?<![A-Za-z0-9_-])C\d+(?![A-Za-z0-9_-])', latest)))
+    target = decision.get('charge_id', '')
+    known = session.get('known_facts', {}).get('charge_id')
+    target_known = len(targets) == 1 or bool(target and known and known.get('verified') and known['value'] == target)
+    reason = decision.get('reason', '').strip()
+    reason_known = bool(reason and any(reason in text for text in user_texts))
+    missing = []
+    if not target_known:
+        missing.append('要退款的扣费编号（请从查询记录中选择具体一笔）')
+    if not reason_known:
+        missing.append('退款原因')
+    return '请提供' + '和'.join(missing) + '；本轮尚未准备或提交退款申请。' if missing else None
+
+
+def clarification_questions(reply):
+    """只保留具体的信息请求，不把模型的账户断言重新混入确定性事实。"""
+    parts = []
+    for sentence in re.findall(r'[^。！？?\n]+(?:[。！？?]|$)', reply):
+        sentence = sentence.strip(' -\t')
+        information_request = sentence.endswith(('？', '?')) or re.match(r'请(?:提供|说明|确认|补充)', sentence)
+        if (information_request and re.search(r'哪|什么|请提供|请说明|请确认|请补充|原因|顺序|优先', sentence)
+                and not re.search(r'已经|已关闭|已提交|已退款|已到账|自动重置', sentence)):
+            parts.append(sentence)
+    return list(dict.fromkeys(parts))
+
+
+def renewal_policy_reply(calls):
+    """使用本轮真实检索原文解释影响，不靠硬编码业务结论。"""
+    parts = []
+    for call in calls:
+        if call.get('request', {}).get('tool') != 'search_policy':
+            continue
+        result = call['result']
+        if not result.get('ok'):
+            continue
+        for item in result.get('data', {}).get('items', []):
+            if item.get('policy_id') not in ('MEM-01', 'MEM-CYCLE'):
+                continue
+            for sentence in re.split(r'(?<=。)', item['content']):
+                if re.search(r'关闭自动续费|取消续费不会', sentence):
+                    rendered = sentence + '[' + item['policy_id'] + ']'
+                    if rendered not in parts:
+                        parts.append(rendered)
+    if parts:
+        return '\n'.join(parts)
+    failures = [c['result'].get('message', '规则查询失败') for c in calls
+                if c.get('request', {}).get('tool') == 'search_policy' and not c['result'].get('ok')]
+    if failures:
+        return '规则查询失败：' + failures[-1] + '；尚未取得可靠依据，可稍后重试或申请人工核查。'
+    return '本轮未取得可解释取消续费影响的规则依据，暂时无法核实；可稍后重试或申请人工核查。'
 
 
 def query_reply(call):
     """逐项呈现工具已返回的事实；不同业务的状态含义分开。"""
     name, result = call['request']['tool'], call['result']
+    if name == 'check_refund_eligibility':
+        target = call['request']['arguments']['charge_id']
+        reply = target + '退款资格：' + result['message']
+        if result.get('code') == 'BUSINESS_RULE_VIOLATION':
+            reply += '如有异议，可申请人工核查，经确认后才创建工单。'
+        return reply
     labels = {'get_refund': '退款申请', 'get_ticket': '工单', 'list_charges': '扣费记录',
               'get_membership': '会员', 'get_entitlements': '权益', 'list_plans': '套餐目录'}
     if name not in labels:

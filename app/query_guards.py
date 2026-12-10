@@ -80,3 +80,18 @@ def query_coverage(plan, calls):
                   'failed' if matches else 'needs_information' if task['tool'] in ('get_ticket', 'get_refund') else 'unexecuted')
         rows.append({**task, 'status': status, 'result_code': code})
     return rows
+
+
+def renewal_rule_question(message):
+    """识别询问取消续费影响；不把单纯办理或查开关当成规则解释。"""
+    return bool(re.search(r'取消|关闭|停止|停掉', message) and '续费' in message and
+                re.search(r'影响|权益|退还|退钱|退费|退.*钱|会|是不是', message))
+
+
+def refund_eligibility_question(message):
+    targets = list(dict.fromkeys(re.findall(r'(?<![A-Za-z0-9_-])C\d+(?![A-Za-z0-9_-])', message)))
+    if len(targets) != 1 or re.search(r'不要.{0,8}查|别.{0,8}查|不用.{0,8}查|如果|假如|[“”「」"]', message):
+        return None
+    if re.search(r'(?:是否|能否|可不可以|能不能|可以|可否).{0,8}(?:退款|退费|退)|(?:符合|满足).{0,8}退款.{0,4}条件', message):
+        return targets[0]
+    return None
