@@ -1,5 +1,6 @@
 """从已核实工具结果生成权益事实，避免把周期边界说成续期承诺。"""
 import re
+from app.query_guards import refund_progress_question
 
 
 def refund_missing_question(session, metadata):
@@ -8,6 +9,8 @@ def refund_missing_question(session, metadata):
         return None
     user_texts = [m['content'] for m in session['messages'] if m.get('role') == 'user']
     latest = user_texts[-1] if user_texts else ''
+    if refund_progress_question(latest):
+        return '请提供或确认要查询的退款编号，以核验已有申请的处理状态，不能猜测目标。' if not any(t['tool']=='get_refund' and t['record_id'] for t in session.get('query_plan', [])) else None
     if not re.search(r'退款|退钱|退掉', latest) or re.search(r'不要|先不|别|不想|撤回|如果|假如|[“”「」"]', latest):
         return None
     decision = next((m.get('validated_decision', m['decision']) for m in reversed(metadata) if 'decision' in m), {})
@@ -61,6 +64,17 @@ def renewal_policy_reply(calls):
     if failures:
         return '规则查询失败：' + failures[-1] + '；尚未取得可靠依据，可稍后重试或申请人工核查。'
     return '本轮未取得可解释取消续费影响的规则依据，暂时无法核实；可稍后重试或申请人工核查。'
+
+
+def complaint_policy_reply(calls):
+    for call in reversed(calls):
+        if call.get('request', {}).get('tool') == 'search_policy' and call['result'].get('ok'):
+            for item in call['result'].get('data', {}).get('items', []):
+                if item['policy_id'] == 'TKT-01':
+                    return ('投诉可通过本平台人工核查工单处理：请说明要核查的扣费或问题，提出创建工单的申请；'
+                            '系统准备确认卡片后，由你点击确认才会创建。仅询问投诉方式不会自动建单，也不代表人工已接单。\n'
+                            + item['content'] + '[TKT-01]')
+    return '本轮未取得投诉及人工核查流程的规则依据，暂时无法核实具体流程，可稍后重试；本轮未创建工单。'
 
 
 def query_reply(call):

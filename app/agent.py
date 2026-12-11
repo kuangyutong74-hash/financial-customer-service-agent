@@ -14,13 +14,14 @@ from app.session import (
     prepare_refund, prepare_ticket,
 )
 from app.tools import get_membership, list_charges, get_refund, get_ticket, search_policy, get_entitlements, list_plans, check_refund_eligibility
-from app.service_replies import query_reply, SCOPE_LIMITS, clarification_questions, renewal_policy_reply, refund_missing_question
+from app.service_replies import query_reply, SCOPE_LIMITS, clarification_questions, renewal_policy_reply, refund_missing_question, complaint_policy_reply
 from app.handoff import unresolved_summary, render_summary
 from app.query_guards import record_queries, needs_summary_data, requests_membership_charges, normalize_record_query, summary_consultation
 from app.query_guards import explicit_account_queries, query_coverage, renewal_rule_question, refund_eligibility_question
+from app.query_guards import complaint_question, unordered_refund_and_renewal
 
 
-PROMPT_VERSION = "customer-service-v12-preserve-clarification-policy"
+PROMPT_VERSION = "customer-service-v13-query-application-separation"
 SYSTEM_PROMPT = """你是账本通个人账单管理与财务分析平台的中文客服，所有服务和账户均为教学模拟。
 业务为套餐咨询、会员权益与详细报告额度查询、扣费查询、取消续费、退款申请和人工工单。
 套餐价格、功能、报告额度用 list_plans/search_policy 查证，当前用户权益、有效期、使用量用 get_entitlements。
@@ -193,6 +194,12 @@ class CustomerServiceAgent:
         metadata[-1]["decision"] = copy.deepcopy(decision)
         # 模型要求澄清时，先核对本轮是否已经明确给齐退款目标和原因。
         targets = list(dict.fromkeys(re.findall(r'(?<![A-Za-z0-9_-])C\d+(?![A-Za-z0-9_-])', message)))
+        if (decision['action'] == 'refund' and decision['explicit_request'] and not decision['charge_id']
+                and len(targets) == 1 and decision['reason'].strip() and decision['reason'] in message
+                and re.search(r'申请.{0,8}退款', message)
+                and not re.search(r'不要|先不|别|不想|不必|无需|如果|假如|[“”「」"]', message)):
+            decision = {**decision, 'charge_id': targets[0]}
+            metadata[-1]['validated_decision'] = copy.deepcopy(decision)
         if (decision['action'] == 'clarify' and decision['explicit_request'] and len(targets) == 1
                 and decision['reason'].strip() and decision['reason'] in message
                 and '申请' in message and '退款' in message and re.search(r'请|帮我|为我', message)
@@ -332,6 +339,9 @@ class CustomerServiceAgent:
             control_event = any(c.get('source') == 'confirmation_control' for c in calls)
             specific_question = None if control_event else refund_missing_question(session, metadata)
             rule_question = not control_event and renewal_rule_question(latest)
+            complaint = not control_event and complaint_question(latest)
+            if complaint:
+                self._dispatch(session, 'search_policy', {'query': 'TKT-01'}, calls)
             if rule_question and not any(c.get('request', {}).get('tool') == 'search_policy' for c in calls):
                 self._dispatch(session, 'search_policy', {'query': 'MEM-01 MEM-CYCLE'}, calls)
             for call in calls:
@@ -361,6 +371,10 @@ class CustomerServiceAgent:
                 explanation = renewal_policy_reply(calls)
                 if explanation not in reply:
                     reply += '\n\n' + explanation
+            if complaint:
+                reply += '\n\n' + complaint_policy_reply(calls)
+            if not control_event and unordered_refund_and_renewal(latest):
+                reply += '\n\n请问先处理退款还是关闭续费？两项将分步准备、分别确认，本轮不会替你决定办理顺序。'
             notes = session.get('query_notes', [])
             if notes:
                 remaining_notes = [note for note in dict.fromkeys(notes) if note not in reply]
@@ -412,6 +426,9 @@ class CustomerServiceAgent:
         cancel_pending(session, self.db_path)
         session["messages"].append({"role": "user", "content": message})
         session["current_intent"] = "unknown"
+        if unordered_refund_and_renewal(message):
+            session['current_intent'] = 'clarify'
+            return self._finish(session, '本轮尚未准备或执行办理。', calls, refs, metadata, started)
         if (re.search(r'取消|停止|停掉', message) and re.search(r'服务|那个|这个', message)
                 and not re.search(r'续费|退款|工单|申请', message)):
             session['current_intent'] = 'clarify'

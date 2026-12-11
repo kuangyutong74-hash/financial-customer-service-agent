@@ -2,6 +2,22 @@
 import re
 
 
+def refund_progress_question(message):
+    return bool(re.search(r'退款|退钱', message) and re.search(r'查|进度|到账|状态|处理到|退到', message)
+                and not re.search(r'申请.{0,8}退款|退款申请.{0,5}(?:提交|办理)|帮我退款|我要退款|我想退款', message))
+
+
+def complaint_question(message):
+    return bool(re.search(r'怎么|如何|方式|渠道|流程', message) and re.search(r'投诉|人工核查|联系人工', message)
+                and not re.search(r'不要|不用|无需|不必|如果|假如|[“”「」"]', message))
+
+
+def unordered_refund_and_renewal(message):
+    return bool(re.search(r'退款|退钱', message) and re.search(r'关闭|取消|停止', message) and '续费' in message
+                and re.search(r'同时|一起|都要|先做哪个|先办哪个', message)
+                and not re.search(r'不要|先不|不想|别|如果|假如|[“”「」"]|先.{0,3}(?:退款|退钱|关闭|取消)', message))
+
+
 def normalize_record_query(name, arguments):
     if name not in ('get_refund', 'get_ticket') or not isinstance(arguments, dict) or len(arguments) != 1:
         return name, arguments

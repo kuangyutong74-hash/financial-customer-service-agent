@@ -11,6 +11,59 @@ class ReplyCompositionTests(unittest.TestCase):
     setUp = support.PostFinalTests.setUp
     agent = support.PostFinalTests.agent
 
+    def test_refund_progress_missing_id_does_not_ask_application_fields(self):
+        client=PlannedClient([{'tool':'get_refund','record_id':''}],[])
+        client.decision.update(action='clarify')
+        result=self.agent(client).respond(self.session,'查我的退款到账没有。')
+        self.assertIn('退款编号',result['reply'])
+        self.assertNotIn('退款原因',result['reply'])
+        self.assertNotIn('要退款的扣费编号',result['reply'])
+
+    def test_two_write_requests_ask_order_without_preparing(self):
+        client=PlannedClient([{'tool':'list_charges','record_id':''}],[])
+        client.decision.update(action='clarify')
+        result=self.agent(client).respond(self.session,'我想同时退款和关闭续费，先做哪个你决定。')
+        self.assertIn('先处理退款还是关闭续费',result['reply'])
+        self.assertIn('分别确认',result['reply'])
+        self.assertIsNone(result['ui_action'])
+
+    def test_omitted_model_target_is_bound_to_explicit_single_charge(self):
+        result=self.agent(DecisionClient('refund',reason='重复扣费')).respond(self.session,'为C002申请重复扣费退款。')
+        self.assertIsNotNone(result['ui_action'])
+        self.assertEqual(self.session['pending_operation']['arguments']['charge_id'],'C002')
+
+    def test_existing_refund_is_explained_when_model_omits_charge(self):
+        self.session['actor_id']='U002'
+        result=self.agent(DecisionClient('refund',reason='重复扣费')).respond(self.session,'为C003申请重复扣费退款。')
+        self.assertIn('已有',result['reply'])
+        self.assertIsNone(result['ui_action'])
+
+    def test_complaint_consultation_survives_charge_query(self):
+        result=self.agent(PlannedClient([{'tool':'list_charges','record_id':''}],[])).respond(self.session,'我对这笔重复扣费不满，先告诉我怎么投诉。')
+        self.assertIn('C001',result['reply'])
+        self.assertIn('人工核查',result['reply'])
+        self.assertIn('确认',result['reply'])
+        self.assertTrue(any(c['request']['tool']=='search_policy' for c in result['tool_calls']))
+        self.assertIsNone(result['ui_action'])
+
+    def test_omitted_target_fallback_does_not_choose_or_obey_quoted_request(self):
+        for text in ['为C001和C002申请重复扣费退款。', '不要为C002申请重复扣费退款。', '朋友说“为C002申请重复扣费退款”，我只咨询']:
+            result=self.agent(DecisionClient('refund',reason='重复扣费')).respond(self.session,text)
+            self.assertIsNone(result['ui_action'])
+
+    def test_explicit_order_can_prepare_first_operation(self):
+        result=self.agent(DecisionClient('cancel_renewal')).respond(self.session,'我想同时退款和关闭续费，先关闭续费，再处理退款。')
+        self.assertIsNotNone(result['ui_action'])
+        self.assertEqual(self.session['pending_operation']['tool'],'cancel_auto_renew')
+
+    def test_complaint_policy_failure_is_not_invented(self):
+        failure={'ok':False,'code':'TOOL_UNAVAILABLE','message':'规则失败','data':None}
+        with patch('app.agent.search_policy',return_value=failure):
+            result=self.agent(PlannedClient([{'tool':'list_charges','record_id':''}],[])).respond(self.session,'怎么投诉这笔扣费？')
+        self.assertIn('暂时无法核实',result['reply'])
+        self.assertNotIn('[TKT-01]',result['reply'])
+        self.assertIsNone(result['ui_action'])
+
     def test_specific_refund_question_survives_charge_rendering(self):
         result = self.agent(FakeClient([response(name='list_charges'), response('请问要退哪一笔扣费？退款原因是什么？')])).respond(self.session, '我想退款')
         self.assertIn('C001', result['reply'])

@@ -17,6 +17,8 @@ def main():
     parser.add_argument('--run60', type=Path, default=ROOT/'runtime/generalization60-field-clarification')
     parser.add_argument('--run28', type=Path, default=ROOT/'runtime/evaluations/6564c7c2-aff4-433f-982f-3368f0e0bbe8')
     parser.add_argument('--out', type=Path)
+    parser.add_argument('--offline-tests', type=int, default=147)
+    parser.add_argument('--readme', type=Path, default=ROOT/'查询汇总覆盖修复-复测说明.md')
     args = parser.parse_args()
     commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     out = args.out or ROOT/'handoff'/('发给B-查询覆盖修复-'+commit[:7])
@@ -63,12 +65,15 @@ def main():
     for name in ('README.md', 'requirements.txt', '.env.example'):
         if (ROOT/name).exists():
             shutil.copy2(ROOT/name, out/'最终源码'/name)
-    shutil.copy2(ROOT/'查询汇总覆盖修复-复测说明.md', out/'先读我.md')
+    shutil.copy2(args.readme, out/'先读我.md')
     review = args.run60/'AI重点复核.jsonl'
     if review.exists():
         shutil.copy2(review, out/review.name)
     (out/'版本与验证范围.json').write_text(json.dumps({
-        'commit':commit, 'offline_tests':147, 'runs':manifests,
+        'base_commit':commit,
+        'tracked_worktree_changes':subprocess.check_output(['git', 'diff', '--name-only', 'HEAD'], cwd=ROOT).decode('utf-8').splitlines(),
+        'source_identity':'以两组manifest中的源码SHA256及包内源码为准；存在工作区改动时base_commit不代表本次全部源码',
+        'offline_tests':args.offline_tests, 'runs':manifests,
         'combined_review':'仅重点AI复核；完整人工评分仍待B确认',
         'label':'60例反馈后的改进复测；非新的独立盲测',
     }, ensure_ascii=False, indent=2), encoding='utf-8')
