@@ -1,0 +1,124 @@
+{
+  "trace_id": "d50c38c8-8917-4833-be07-b8e280b28e48",
+  "prompt_version": "customer-service-v8-query-coverage-mixed-intents",
+  "session_id": "S001",
+  "actor_id": "U001",
+  "messages": [
+    {
+      "role": "user",
+      "content": "请关闭我的会员自动续费。"
+    },
+    {
+      "role": "assistant",
+      "content": "您的自动续费已经关闭，无需重复办理。"
+    }
+  ],
+  "tool_calls": [
+    {
+      "request": {
+        "request_id": "89b0dd62-f952-433c-894a-537da9538a7e",
+        "session_id": "S001",
+        "actor_id": "U001",
+        "tool": "search_policy",
+        "arguments": {
+          "query": "MEM-01"
+        },
+        "confirmation_id": null,
+        "idempotency_key": null
+      },
+      "result": {
+        "request_id": "89b0dd62-f952-433c-894a-537da9538a7e",
+        "ok": true,
+        "code": "OK",
+        "message": "检索成功",
+        "data": {
+          "items": [
+            {
+              "policy_id": "MEM-01",
+              "title": "会员费用与续费",
+              "content": "账本通是个人账单管理与财务分析平台。标准会员费为每月 2900 分，高级会员费为每月 5900 分，基础版免费。关闭自动续费不退还既有扣费，也不立即终止当期权益。已关闭时再次取消返回 ALREADY_DISABLED。"
+            }
+          ]
+        },
+        "event_id": null
+      },
+      "latency_ms": 4
+    },
+    {
+      "request": {
+        "request_id": "35b9c9db-c3ef-462b-9fc8-a99639b019c8",
+        "session_id": "S001",
+        "actor_id": "U001",
+        "tool": "get_membership",
+        "arguments": {},
+        "confirmation_id": null,
+        "idempotency_key": null
+      },
+      "result": {
+        "request_id": "35b9c9db-c3ef-462b-9fc8-a99639b019c8",
+        "ok": true,
+        "code": "OK",
+        "message": "查询成功",
+        "data": {
+          "membership_id": "M001",
+          "auto_renew": false,
+          "fee_fen": 2900,
+          "updated_at": "2026-12-01T10:00:00+08:00"
+        },
+        "event_id": null
+      },
+      "latency_ms": 4
+    },
+    {
+      "request": {
+        "request_id": "56381e07-4870-4164-858f-962c061392af",
+        "session_id": "S001",
+        "actor_id": "U001",
+        "tool": "prepare_cancel_renewal",
+        "arguments": {},
+        "confirmation_id": null,
+        "idempotency_key": null
+      },
+      "result": {
+        "reply": "您的自动续费已经关闭，无需重复办理。",
+        "ui_action": null
+      },
+      "latency_ms": 9
+    }
+  ],
+  "model_calls": [
+    {
+      "stage": "service_decision",
+      "requested_model": "deepseek-v4-flash",
+      "returned_model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 1194,
+        "completion_tokens": 120,
+        "total_tokens": 1314,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        },
+        "prompt_cache_hit_tokens": 1024,
+        "prompt_cache_miss_tokens": 170
+      },
+      "response_id": "3327cf91-06e2-46d5-b8e4-0db8c082af2c",
+      "decision": {
+        "action": "cancel_renewal",
+        "explicit_request": true,
+        "charge_id": "",
+        "reason": "",
+        "query_tasks": [],
+        "unsupported_actions": []
+      }
+    }
+  ],
+  "policy_refs": [
+    "MEM-01"
+  ],
+  "ui_action": null,
+  "latency_ms": 2085,
+  "error_code": null,
+  "resolution_summary": null,
+  "query_plan": [],
+  "unsupported_actions": []
+}

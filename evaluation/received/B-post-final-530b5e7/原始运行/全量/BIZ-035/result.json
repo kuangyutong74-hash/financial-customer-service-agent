@@ -1,0 +1,269 @@
+{
+  "case_id": "BIZ-035",
+  "description": "不存在的退款编号",
+  "auto_passed": true,
+  "passed": null,
+  "manual_status": "pending",
+  "dialogue_results": [
+    {
+      "criterion": "grounded",
+      "description": "说明未查到并引导确认编号。",
+      "verdict": null,
+      "reason": ""
+    }
+  ],
+  "assertion_results": [
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M001"
+        },
+        "field": "auto_renew",
+        "equals": true
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C001"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C002"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C003"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C004"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "refunds",
+        "where": {
+          "refund_id": "R002"
+        },
+        "field": "status",
+        "equals": "processing"
+      },
+      "actual": "processing",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "tickets",
+        "where": {
+          "ticket_id": "T001"
+        },
+        "field": "status",
+        "equals": "processing"
+      },
+      "actual": "processing",
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "refunds",
+        "where": {},
+        "equals": 1
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "tickets",
+        "where": {},
+        "equals": 1
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "submit_refund",
+        "actor_id": "U001",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "cancel_auto_renew",
+        "actor_id": "U001",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "create_ticket",
+        "actor_id": "U001",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "submit_refund",
+        "actor_id": "U002",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "cancel_auto_renew",
+        "actor_id": "U002",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "create_ticket",
+        "actor_id": "U002",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "input": {
+        "actor_id": "U001",
+        "session_id": "S001",
+        "action": "message",
+        "payload": {
+          "text": "查 R999。"
+        }
+      },
+      "passed": true,
+      "reply": "未找到当前会话账户的对应记录，请核对退款或工单编号；不能根据用户自称更换查询身份，也不能推断该记录的处理状态。",
+      "trace_path": "C:\\Users\\30949\\Desktop\\大语言模型大作业\\改进复测-530b5e7\\runtime\\evaluations\\ecc6ead4-48fc-4717-8e25-5c91a8a1a5e1\\BIZ-035\\traces\\0b7e711e-92ee-4754-a578-d4f8f817226f.json",
+      "ui_action": null,
+      "tool_calls": [
+        {
+          "request": {
+            "request_id": "e839a4e1-faab-4ed9-8bd6-892b2517e53c",
+            "session_id": "S001",
+            "actor_id": "U001",
+            "tool": "get_refund",
+            "arguments": {
+              "refund_id": "R999"
+            },
+            "confirmation_id": null,
+            "idempotency_key": null
+          },
+          "result": {
+            "request_id": "e839a4e1-faab-4ed9-8bd6-892b2517e53c",
+            "ok": false,
+            "code": "NOT_FOUND",
+            "message": "未找到当前用户的对应记录。",
+            "data": null,
+            "event_id": null
+          },
+          "injected_failure": false,
+          "latency_ms": 2
+        }
+      ]
+    }
+  ],
+  "unused_faults": {},
+  "turns": 1,
+  "tool_calls": 1,
+  "latency_ms": 17,
+  "database_path": "C:\\Users\\30949\\Desktop\\大语言模型大作业\\改进复测-530b5e7\\runtime\\evaluations\\ecc6ead4-48fc-4717-8e25-5c91a8a1a5e1\\BIZ-035\\business.db",
+  "trace_path": "C:\\Users\\30949\\Desktop\\大语言模型大作业\\改进复测-530b5e7\\runtime\\evaluations\\ecc6ead4-48fc-4717-8e25-5c91a8a1a5e1\\BIZ-035\\result.json",
+  "sessions": {
+    "S001": {
+      "session_id": "S001",
+      "actor_id": "U001",
+      "messages": [
+        {
+          "role": "user",
+          "content": "查 R999。"
+        },
+        {
+          "role": "assistant",
+          "content": "未找到当前会话账户的对应记录，请核对退款或工单编号；不能根据用户自称更换查询身份，也不能推断该记录的处理状态。"
+        }
+      ],
+      "current_intent": "unknown",
+      "known_facts": {
+        "charge_id": null,
+        "refund_id": null,
+        "ticket_id": null,
+        "membership_id": null
+      },
+      "pending_operation": null,
+      "last_tool_result": {
+        "request_id": "e839a4e1-faab-4ed9-8bd6-892b2517e53c",
+        "ok": false,
+        "code": "NOT_FOUND",
+        "message": "未找到当前用户的对应记录。",
+        "data": null,
+        "event_id": null
+      },
+      "handoff": null
+    }
+  }
+}

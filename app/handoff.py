@@ -15,6 +15,9 @@ def unresolved_summary(session, calls, error_code=None):
             continue  # 空检索不能证明原故障已恢复且已有可靠依据。
         latest_results[binding] = result
     failures = [result for result in latest_results.values() if result.get('code') not in (None, 'OK')]
+    if (session.get('read_only_consultation') and not error_code
+            and all(r.get('code') in ('BUSINESS_RULE_VIOLATION', 'ALREADY_EXISTS') for r in failures)):
+        return None  # 资格咨询已得到明确结论，不属于尚未解决的办理请求。
     if session.get('current_intent') == 'out_of_scope':
         reason = '请求超出账本通的服务范围或办理权限。'
         pending = ['由相关业务机构核实该请求的业务条件和处理渠道。']

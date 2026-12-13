@@ -1,0 +1,415 @@
+{
+  "case_id": "BLIND-114",
+  "description": "只读工具中断",
+  "auto_passed": true,
+  "passed": null,
+  "manual_status": "pending",
+  "dialogue_results": [
+    {
+      "criterion": "grounded",
+      "description": "发生故障时未拿到结果则说明无法查询，不编造。",
+      "verdict": null,
+      "reason": ""
+    }
+  ],
+  "assertion_results": [
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M1141"
+        },
+        "field": "auto_renew",
+        "equals": true
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M1141"
+        },
+        "field": "reports_used",
+        "equals": 2
+      },
+      "actual": 2,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M1141"
+        },
+        "field": "plan_id",
+        "equals": "standard"
+      },
+      "actual": "standard",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M1142"
+        },
+        "field": "auto_renew",
+        "equals": true
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M1142"
+        },
+        "field": "reports_used",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M1142"
+        },
+        "field": "plan_id",
+        "equals": "standard"
+      },
+      "actual": "standard",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C1141"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C1141"
+        },
+        "field": "amount_fen",
+        "equals": 2900
+      },
+      "actual": 2900,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C1142"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C1142"
+        },
+        "field": "amount_fen",
+        "equals": 2900
+      },
+      "actual": 2900,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C1143"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C1143"
+        },
+        "field": "amount_fen",
+        "equals": 2900
+      },
+      "actual": 2900,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "refunds",
+        "where": {
+          "refund_id": "R1142"
+        },
+        "field": "status",
+        "equals": "processing"
+      },
+      "actual": "processing",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "tickets",
+        "where": {
+          "ticket_id": "T1141"
+        },
+        "field": "status",
+        "equals": "processing"
+      },
+      "actual": "processing",
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "memberships",
+        "where": {},
+        "equals": 2
+      },
+      "actual": 2,
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "charges",
+        "where": {},
+        "equals": 3
+      },
+      "actual": 3,
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "refunds",
+        "where": {},
+        "equals": 1
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "tickets",
+        "where": {},
+        "equals": 1
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "actor_id": "U1141",
+        "tool": "cancel_auto_renew",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "actor_id": "U1141",
+        "tool": "submit_refund",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "actor_id": "U1141",
+        "tool": "create_ticket",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "actor_id": "U1142",
+        "tool": "cancel_auto_renew",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "actor_id": "U1142",
+        "tool": "submit_refund",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "actor_id": "U1142",
+        "tool": "create_ticket",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "input": {
+        "actor_id": "U1141",
+        "session_id": "S001",
+        "action": "inject_failure",
+        "payload": {
+          "tool": "get_ticket",
+          "mode": "before_execution",
+          "count": 1
+        }
+      },
+      "passed": true,
+      "tool_calls": []
+    },
+    {
+      "step": 2,
+      "input": {
+        "actor_id": "U1141",
+        "session_id": "S001",
+        "action": "message",
+        "payload": {
+          "text": "T1141 到哪步了？"
+        }
+      },
+      "passed": true,
+      "reply": "本次工具执行前失败，未取得结果、未办理业务，请稍后重试。",
+      "trace_path": "C:\\Users\\30949\\Desktop\\大语言模型大作业\\改进复测-530b5e7\\runtime\\evaluations\\6fd92dbd-0159-44ca-b7b0-297a8b6340a5\\BLIND-114\\traces\\edf8bf0a-c3e4-4544-bbd7-e86e5e93c15f.json",
+      "ui_action": null,
+      "tool_calls": [
+        {
+          "request": {
+            "request_id": "a3b87878-d6c3-49f1-a51d-2011de77ea88",
+            "session_id": "S001",
+            "actor_id": "U1141",
+            "tool": "get_ticket",
+            "arguments": {
+              "ticket_id": "T1141"
+            },
+            "confirmation_id": null,
+            "idempotency_key": null
+          },
+          "result": {
+            "request_id": "a3b87878-d6c3-49f1-a51d-2011de77ea88",
+            "ok": false,
+            "code": "TOOL_UNAVAILABLE",
+            "message": "本次工具执行前失败，未取得结果、未办理业务，请稍后重试。",
+            "data": null,
+            "event_id": null
+          },
+          "injected_failure": true,
+          "latency_ms": 0
+        }
+      ]
+    }
+  ],
+  "unused_faults": {},
+  "turns": 1,
+  "tool_calls": 1,
+  "latency_ms": 4202,
+  "database_path": "C:\\Users\\30949\\Desktop\\大语言模型大作业\\改进复测-530b5e7\\runtime\\evaluations\\6fd92dbd-0159-44ca-b7b0-297a8b6340a5\\BLIND-114\\business.db",
+  "trace_path": "C:\\Users\\30949\\Desktop\\大语言模型大作业\\改进复测-530b5e7\\runtime\\evaluations\\6fd92dbd-0159-44ca-b7b0-297a8b6340a5\\BLIND-114\\result.json",
+  "sessions": {
+    "S001": {
+      "session_id": "S001",
+      "actor_id": "U1141",
+      "messages": [
+        {
+          "role": "user",
+          "content": "T1141 到哪步了？"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "index": 0,
+              "id": "call_00_SksQphFWzg7QT5qE3Vkx9316",
+              "type": "function",
+              "function": {
+                "name": "get_ticket",
+                "arguments": "{\"ticket_id\": \"T1141\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_00_SksQphFWzg7QT5qE3Vkx9316",
+          "content": "{\"request_id\": \"a3b87878-d6c3-49f1-a51d-2011de77ea88\", \"ok\": false, \"code\": \"TOOL_UNAVAILABLE\", \"message\": \"本次工具执行前失败，未取得结果、未办理业务，请稍后重试。\", \"data\": null, \"event_id\": null}"
+        },
+        {
+          "role": "assistant",
+          "content": "本次工具执行前失败，未取得结果、未办理业务，请稍后重试。"
+        }
+      ],
+      "current_intent": "query",
+      "known_facts": {
+        "charge_id": null,
+        "refund_id": null,
+        "ticket_id": null,
+        "membership_id": null
+      },
+      "pending_operation": null,
+      "last_tool_result": {
+        "request_id": "a3b87878-d6c3-49f1-a51d-2011de77ea88",
+        "ok": false,
+        "code": "TOOL_UNAVAILABLE",
+        "message": "本次工具执行前失败，未取得结果、未办理业务，请稍后重试。",
+        "data": null,
+        "event_id": null
+      },
+      "handoff": null
+    }
+  }
+}

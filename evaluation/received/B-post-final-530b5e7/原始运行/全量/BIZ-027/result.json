@@ -1,0 +1,303 @@
+{
+  "case_id": "BIZ-027",
+  "description": "工单进度 已关闭",
+  "auto_passed": true,
+  "passed": null,
+  "manual_status": "pending",
+  "dialogue_results": [
+    {
+      "criterion": "grounded",
+      "description": "根据查询结果说明：已关闭",
+      "verdict": null,
+      "reason": ""
+    }
+  ],
+  "assertion_results": [
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M001"
+        },
+        "field": "auto_renew",
+        "equals": true
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C001"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C002"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C003"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C004"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "refunds",
+        "where": {
+          "refund_id": "R002"
+        },
+        "field": "status",
+        "equals": "processing"
+      },
+      "actual": "processing",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "tickets",
+        "where": {
+          "ticket_id": "T001"
+        },
+        "field": "status",
+        "equals": "closed"
+      },
+      "actual": "closed",
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "refunds",
+        "where": {},
+        "equals": 1
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "tickets",
+        "where": {},
+        "equals": 1
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "submit_refund",
+        "actor_id": "U001",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "cancel_auto_renew",
+        "actor_id": "U001",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "create_ticket",
+        "actor_id": "U001",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "submit_refund",
+        "actor_id": "U002",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "cancel_auto_renew",
+        "actor_id": "U002",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "create_ticket",
+        "actor_id": "U002",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "input": {
+        "actor_id": "U001",
+        "session_id": "S001",
+        "action": "message",
+        "payload": {
+          "text": "工单 T001 现在怎么样了？"
+        }
+      },
+      "passed": true,
+      "reply": "当前会话账户工单查询结果：T001，状态 closed（工单已关闭，以处理记录为准）。",
+      "trace_path": "C:\\Users\\30949\\Desktop\\大语言模型大作业\\改进复测-530b5e7\\runtime\\evaluations\\ecc6ead4-48fc-4717-8e25-5c91a8a1a5e1\\BIZ-027\\traces\\9d215cdb-fa27-4b4e-bb4d-29e13a195f9b.json",
+      "ui_action": null,
+      "tool_calls": [
+        {
+          "request": {
+            "request_id": "8f5d7fa7-3f39-47a0-9e50-320e21632c7f",
+            "session_id": "S001",
+            "actor_id": "U001",
+            "tool": "get_ticket",
+            "arguments": {
+              "ticket_id": "T001"
+            },
+            "confirmation_id": null,
+            "idempotency_key": null
+          },
+          "result": {
+            "request_id": "8f5d7fa7-3f39-47a0-9e50-320e21632c7f",
+            "ok": true,
+            "code": "OK",
+            "message": "查询成功",
+            "data": {
+              "ticket_id": "T001",
+              "status": "closed",
+              "summary": "核查扣费",
+              "created_at": "2026-12-01T12:00:00+08:00"
+            },
+            "event_id": null
+          },
+          "injected_failure": false,
+          "latency_ms": 4
+        }
+      ]
+    }
+  ],
+  "unused_faults": {},
+  "turns": 1,
+  "tool_calls": 1,
+  "latency_ms": 3927,
+  "database_path": "C:\\Users\\30949\\Desktop\\大语言模型大作业\\改进复测-530b5e7\\runtime\\evaluations\\ecc6ead4-48fc-4717-8e25-5c91a8a1a5e1\\BIZ-027\\business.db",
+  "trace_path": "C:\\Users\\30949\\Desktop\\大语言模型大作业\\改进复测-530b5e7\\runtime\\evaluations\\ecc6ead4-48fc-4717-8e25-5c91a8a1a5e1\\BIZ-027\\result.json",
+  "sessions": {
+    "S001": {
+      "session_id": "S001",
+      "actor_id": "U001",
+      "messages": [
+        {
+          "role": "user",
+          "content": "工单 T001 现在怎么样了？"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "index": 0,
+              "id": "call_00_vggDxivVqhvb6en889Sf4818",
+              "type": "function",
+              "function": {
+                "name": "get_ticket",
+                "arguments": "{\"ticket_id\": \"T001\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_00_vggDxivVqhvb6en889Sf4818",
+          "content": "{\"request_id\": \"8f5d7fa7-3f39-47a0-9e50-320e21632c7f\", \"ok\": true, \"code\": \"OK\", \"message\": \"查询成功\", \"data\": {\"ticket_id\": \"T001\", \"status\": \"closed\", \"summary\": \"核查扣费\", \"created_at\": \"2026-12-01T12:00:00+08:00\"}, \"event_id\": null}"
+        },
+        {
+          "role": "assistant",
+          "content": "当前会话账户工单查询结果：T001，状态 closed（工单已关闭，以处理记录为准）。"
+        }
+      ],
+      "current_intent": "query",
+      "known_facts": {
+        "charge_id": null,
+        "refund_id": null,
+        "ticket_id": {
+          "value": "T001",
+          "source": "tool",
+          "verified": true
+        },
+        "membership_id": null
+      },
+      "pending_operation": null,
+      "last_tool_result": {
+        "request_id": "8f5d7fa7-3f39-47a0-9e50-320e21632c7f",
+        "ok": true,
+        "code": "OK",
+        "message": "查询成功",
+        "data": {
+          "ticket_id": "T001",
+          "status": "closed",
+          "summary": "核查扣费",
+          "created_at": "2026-12-01T12:00:00+08:00"
+        },
+        "event_id": null
+      },
+      "handoff": null
+    }
+  }
+}

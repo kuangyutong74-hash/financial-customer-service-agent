@@ -1,0 +1,54 @@
+{
+  "trace_id": "4d9910b2-8960-4bb5-b118-ed55167a1b3c",
+  "prompt_version": "customer-service-v8-query-coverage-mixed-intents",
+  "session_id": "S001",
+  "actor_id": "U1031",
+  "messages": [
+    {
+      "role": "user",
+      "content": "先告诉我续费开没开。"
+    },
+    {
+      "role": "assistant",
+      "content": "会员 M1031：自动续费开启，费用 29 元/周期。"
+    },
+    {
+      "role": "user",
+      "content": "那帮我关掉，使用期限照旧。"
+    },
+    {
+      "role": "assistant",
+      "content": "请确认办理内容：关闭自动续费；不退还既有扣费，不影响当期会员权益。"
+    },
+    {
+      "role": "assistant",
+      "content": "自动续费已关闭；不退还既有扣费，当期会员权益仍有效。"
+    }
+  ],
+  "tool_calls": [
+    {
+      "source": "confirmation_control",
+      "confirmation_id": "1f45ac76-cfdc-4ece-ac8d-5298d0f83d79",
+      "result": {
+        "request_id": "7e3ac011-04e8-4141-b48e-58598302b21d",
+        "ok": true,
+        "code": "OK",
+        "message": "自动续费已关闭；不退还既有扣费，当期会员权益仍有效。",
+        "data": {
+          "membership_id": "M1031",
+          "auto_renew": false,
+          "updated_at": "2026-12-09T10:25:30.212489+08:00"
+        },
+        "event_id": "bddebd93-972d-40d1-a527-8cf750edb800"
+      }
+    }
+  ],
+  "model_calls": [],
+  "policy_refs": [],
+  "ui_action": null,
+  "latency_ms": 29,
+  "error_code": null,
+  "resolution_summary": null,
+  "query_plan": [],
+  "unsupported_actions": []
+}

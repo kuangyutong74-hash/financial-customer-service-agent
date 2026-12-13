@@ -1,0 +1,33 @@
+{
+  "trace_id": "4a6c5919-adf9-49b1-85f7-170edc3b7172",
+  "prompt_version": "customer-service-v8-query-coverage-mixed-intents",
+  "session_id": "S001",
+  "actor_id": "U001",
+  "messages": [
+    {
+      "role": "user",
+      "content": "请对 C002 提交重复扣费退款申请。"
+    },
+    {
+      "role": "assistant",
+      "content": "请确认办理内容：为扣费 C002 提交退款申请，原因：重复扣费。提交不代表已到账。"
+    },
+    {
+      "role": "user",
+      "content": "[程序事件] 用户取消待确认操作。"
+    },
+    {
+      "role": "assistant",
+      "content": "已取消本次待确认操作，没有执行办理。"
+    }
+  ],
+  "tool_calls": [],
+  "model_calls": [],
+  "policy_refs": [],
+  "ui_action": null,
+  "latency_ms": 34,
+  "error_code": null,
+  "resolution_summary": null,
+  "query_plan": [],
+  "unsupported_actions": []
+}

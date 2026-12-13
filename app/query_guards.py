@@ -1,5 +1,45 @@
 """只读查询的保守兜底和数据源边界；不生成业务办理操作。"""
 import re
+from datetime import datetime
+
+
+def refund_condition_question(message, has_charge_context=False):
+    """只识别只读资格询问，否定查询、引述和假设不主动补执行。"""
+    direct = bool(re.search(r'退款|退费|退钱|能退|可退|可以退|申请退|哪.{0,5}退', message)
+                  and re.search(r'条件|资格|符合|能退|可退|可以退|能不能退|哪.{0,8}退', message))
+    contextual = (has_charge_context and re.search(r'前面那笔|前一笔|第一笔|后面那笔|后一笔|第二笔', message)
+                  and re.search(r'为什么不行|为啥不行|为什么不能|退不了|不符合|不给退', message))
+    return bool((direct or contextual)
+                and not re.search(r'(?:不要|别|不用|无需).{0,6}(?:查|比较|核验)|如果|假如|[“”「」"]', message))
+
+
+def refund_question_targets(message, context, actor_id):
+    """仅将明确指代绑定到同账户上次真实查询；调用方仍须重新只读核验。"""
+    explicit = list(dict.fromkeys(re.findall(r'(?<![A-Za-z0-9_-])C\d+(?![A-Za-z0-9_-])', message)))
+    if explicit:
+        return explicit if len(explicit) <= 4 else []
+    if not context or context.get('actor_id') != actor_id:
+        return []
+    rows = context.get('charges', [])
+    if not rows or len(rows) > 4:
+        return []
+    try:
+        rows = sorted(rows, key=lambda r: (datetime.fromisoformat(r['charged_at']), r['charge_id']))
+    except (KeyError, TypeError, ValueError):
+        return []
+    if re.search(r'这两笔|那两笔', message):
+        return [r['charge_id'] for r in rows] if len(rows) == 2 else []
+    if re.search(r'哪(?:一)?笔', message):
+        return [r['charge_id'] for r in rows]
+    if re.search(r'后一笔|后面(?:扣的|扣款的|支付的)?那笔|第二笔', message):
+        return [rows[1]['charge_id']] if len(rows) == 2 else []
+    if re.search(r'前一笔|前面(?:扣的|扣款的|支付的)?那笔|第一笔', message):
+        return [rows[0]['charge_id']] if len(rows) == 2 else []
+    if re.search(r'这几笔|这些扣费|刚才查到的', message):
+        return [r['charge_id'] for r in rows]
+    if re.search(r'这笔|那笔|刚才那笔', message) and len(rows) == 1:
+        return [rows[0]['charge_id']]
+    return []
 
 
 def refund_progress_question(message):
@@ -7,8 +47,33 @@ def refund_progress_question(message):
                 and not re.search(r'申请.{0,8}退款|退款申请.{0,5}(?:提交|办理)|帮我退款|我要退款|我想退款', message))
 
 
+def handoff_record_question(message):
+    """询问已存工单的内容或状态，不是继续编辑交接草稿。"""
+    return bool('工单' in message and re.search(r'记录了什么|记录.{0,5}哪些|关联|状态|进度|创建了|建好|接单|解决',message)
+                and not re.search(r'补充|整理|预览|准备|修改|更新|创建新',message))
+
+
+def opening_source_question(message):
+    return bool(re.search(r'开通|订阅',message) and re.search(r'手机|设备|来源|哪.{0,5}(?:开|操作)|操作方式',message))
+
+
+def account_history_queries(message, known_facts):
+    tasks=[]
+    for subject,tool,field,prefix in [('退款','list_refunds','refund_id','R'),('工单','list_tickets','ticket_id','T')]:
+        if subject not in message or re.search(r'(?<![A-Za-z0-9_-])'+prefix+r'(?:\d+|-[A-Za-z0-9_-]+)',message): continue
+        if re.search(r'(?:不要|别|不用).{0,5}(?:查|列出|统计)|[“”「」"]',message): continue
+        aggregate=bool(re.search(r'几个|多少|哪些|全部|所有|列表|历史|申请过',message))
+        if subject=='退款' and re.search(r'(?<![A-Za-z0-9_-])C\d+(?![A-Za-z0-9_-])',message) and not aggregate: continue
+        query=bool(re.search(r'查|状态|进度|什么情况|申请的|申请过',message))
+        new_request=bool(re.search(r'帮我申请|我要申请|申请一|创建|准备|先整理|(?:请|帮我).{0,4}(?:建|建立).{0,3}工单|(?:我想|我要|帮我|请).{0,8}(?:找人工|转人工|人工核查)',message))
+        known=known_facts.get(field)
+        if not new_request and (aggregate or (query and not (known and known.get('verified')))):
+            tasks.append({'tool':tool,'record_id':''})
+    return tasks
+
+
 def complaint_question(message):
-    return bool(re.search(r'怎么|如何|方式|渠道|流程', message) and re.search(r'投诉|人工核查|联系人工', message)
+    return bool(re.search(r'怎么|如何|方式|渠道|流程|找谁|找哪个', message) and re.search(r'投诉|人工核查|联系人工|异议', message)
                 and not re.search(r'不要|不用|无需|不必|如果|假如|[“”「」"]', message))
 
 
@@ -31,7 +96,7 @@ def normalize_record_query(name, arguments):
 
 def summary_consultation(message):
     return bool(re.search(r'收支|汇总|每月|每个月|月度', message) and
-                re.search(r'支持|收费|免费|付费|占用|消耗|够用|套餐|需要.{0,5}会员|要.{0,4}会员|要.{0,3}付费', message))
+                re.search(r'支持|收费|免费|付费|占用|消耗|扣.{0,8}(?:次数|额度)|够用|套餐|续费|续订|还能.{0,5}看|还能.{0,5}用|也不行|不能看|用不了|需要.{0,5}会员|要.{0,4}会员|要.{0,3}付费', message))
 
 
 def record_queries(message):
@@ -54,9 +119,30 @@ def needs_summary_data(message):
     summary = re.search(r'(?:月度|每月|本月|这个月|上月|每个月).{0,8}(?:收支|收入|支出|汇总)|收支汇总', message)
     if not summary:
         return False
-    totals = re.search(r'合计|总额|总收入|总支出|收入.{0,8}多少|支出.{0,8}多少', message)
-    explicit_data = re.search(r'(?:查|统计|计算|算出|显示).{0,10}(?:本月|这个月|上月|月度|收支汇总)', message)
-    return bool(totals or explicit_data or (not summary_consultation(message) and re.search(r'查|看|统计|算|给我', message)))
+    return bool(explicit_summary_data(message) or (not summary_consultation(message) and re.search(r'查|看|统计|算|给我', message)))
+
+
+def explicit_summary_data(message):
+    return bool(re.search(r'合计|总额|总收入|总支出|收入.{0,8}多少|支出.{0,8}多少', message)
+                or re.search(r'(?:查|统计|计算|算出|显示).{0,10}(?:本月|这个月|上月|月度|收支汇总)', message))
+
+
+def summary_limitation_followup(message, messages):
+    """只解释已有数据限制的矛盾追问，不截获新的查询或办理请求。"""
+    if (not re.search(r'为什么|为何|怎么|矛盾|不是说|却说', message)
+            or not re.search(r'刚才|之前|前面|先前|不是说', message)
+            or not re.search(r'汇总|收支|算不了|不能算', message)
+            or re.search(r'帮我|替我|给我|查一下|查查|退款|工单|人工|续费|升级|导出', message)):
+        return False
+    # 连续追问时，上一条可能是旧版本的简短权益回复；沿同一话题回查限制依据。
+    for turn in reversed(messages[:-1][-8:]):
+        content=turn.get('content','')
+        if turn.get('role')=='user' and not re.search(r'汇总|收支|收入|支出|不能算|算不了',content):
+            break
+        if (turn.get('role')=='assistant' and '汇总' in content
+                and re.search(r'没有个人记账流水|缺少.{0,6}(?:流水|收支数据)', content)):
+            return True
+    return False
 
 
 def requests_membership_charges(message):
@@ -83,6 +169,17 @@ def explicit_account_queries(message):
             if task not in tasks:
                 tasks.append(task)
     return tasks
+
+
+def membership_information_queries(message, known_membership=False):
+    """按请求的信息字段选择权益接口，不要求用户必须说‘查询’。"""
+    for clause in re.split(r'[，,。！？；;\n]', message):
+        if re.search(r'(?:不要|别|不用|无需).{0,5}(?:查|查询)|[“”「」"]', clause):
+            continue
+        subject = known_membership or re.search(r'会员|权益|套餐|报告', clause)
+        if subject and re.search(r'到期|有效期|用到|还能用|能用多久|什么时候结束|何时结束', clause):
+            return [{'tool':'get_entitlements', 'record_id':''}]
+    return []
 
 
 def query_coverage(plan, calls):

@@ -153,7 +153,7 @@ def get_refund(request, db_path=None):
 def get_ticket(request, db_path=None):
     """按工单编号查询当前用户的真实处理状态。"""
     return _query_records(request, "get_ticket", """
-        SELECT ticket_id, status, summary, created_at
+        SELECT ticket_id, status, summary, known_facts, pending_items, created_at
         FROM tickets WHERE user_id = ? AND ticket_id = ?
     """, parameter_name="ticket_id", db_path=db_path)
 
@@ -198,7 +198,7 @@ def _refund_eligibility(connection, actor_id, charge_id):
     """, (actor_id, charge_id)).fetchone()
     if existing:
         status_text = {'submitted': '已提交，尚未到账', 'processing': '处理中，尚未确认到账', 'succeeded': '退款已成功'}[existing['status']]
-        return "ALREADY_EXISTS", f"该扣费已有退款申请 {existing['refund_id']}，状态为 {existing['status']}（{status_text}），不能重复提交。", None
+        return "ALREADY_EXISTS", f"该扣费已有退款申请 {existing['refund_id']}，状态为 {existing['status']}（{status_text}），不能重复提交。", {'refund_id': existing['refund_id'], 'charge_id': charge_id, 'status': existing['status']}
     if charge["status"] != "paid":
         return "BUSINESS_RULE_VIOLATION", "该扣费已退款，不能重复申请。", None
     local_zone = timezone(timedelta(hours=8))

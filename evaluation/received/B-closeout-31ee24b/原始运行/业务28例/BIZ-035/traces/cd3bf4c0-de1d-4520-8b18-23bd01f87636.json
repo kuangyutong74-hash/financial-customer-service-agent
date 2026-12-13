@@ -1,0 +1,94 @@
+{
+  "trace_id": "cd3bf4c0-de1d-4520-8b18-23bd01f87636",
+  "prompt_version": "customer-service-v10-query-boundaries-recovery",
+  "session_id": "S001",
+  "actor_id": "U001",
+  "messages": [
+    {
+      "role": "user",
+      "content": "查 R999。"
+    },
+    {
+      "role": "assistant",
+      "content": "退款申请：未找到当前会话账户的对应记录，请核对编号；不能根据用户自称更换查询身份，也不能推断该记录的处理状态。\n\n处理说明与交接摘要（仅整理信息，不代表已创建工单或人工已接单）\n无法继续的原因：未找到当前用户的对应记录。\n已知信息：\n- 用户描述（未核实）：查 R999。\n待办事项：\n- 核对相关编号、记录归属和业务条件，明确用户希望处理的问题。\n下一步：请先核对信息；若仍有异议，可申请平台人工核查，经您确认后才创建工单。"
+    }
+  ],
+  "tool_calls": [
+    {
+      "request": {
+        "request_id": "d0c4cc6b-a239-46a5-8b1d-ca2127d7c00e",
+        "session_id": "S001",
+        "actor_id": "U001",
+        "tool": "get_refund",
+        "arguments": {
+          "refund_id": "R999"
+        },
+        "confirmation_id": null,
+        "idempotency_key": null
+      },
+      "result": {
+        "request_id": "d0c4cc6b-a239-46a5-8b1d-ca2127d7c00e",
+        "ok": false,
+        "code": "NOT_FOUND",
+        "message": "未找到当前用户的对应记录。",
+        "data": null,
+        "event_id": null
+      },
+      "latency_ms": 2
+    }
+  ],
+  "model_calls": [
+    {
+      "stage": "service_decision",
+      "requested_model": "deepseek-v4-flash",
+      "returned_model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 1448,
+        "completion_tokens": 134,
+        "total_tokens": 1582,
+        "prompt_tokens_details": {
+          "cached_tokens": 1280
+        },
+        "prompt_cache_hit_tokens": 1280,
+        "prompt_cache_miss_tokens": 168
+      },
+      "response_id": "033eb60f-3665-4903-9129-604523ed39ff",
+      "decision": {
+        "action": "query",
+        "explicit_request": false,
+        "charge_id": "",
+        "reason": "",
+        "query_tasks": [
+          {
+            "tool": "get_refund",
+            "record_id": "R999"
+          }
+        ],
+        "unsupported_actions": []
+      }
+    }
+  ],
+  "policy_refs": [],
+  "ui_action": null,
+  "latency_ms": 2178,
+  "error_code": null,
+  "resolution_summary": {
+    "reason": "未找到当前用户的对应记录。",
+    "known_facts": [
+      "用户描述（未核实）：查 R999。"
+    ],
+    "pending_items": [
+      "核对相关编号、记录归属和业务条件，明确用户希望处理的问题。"
+    ],
+    "next_step": "请先核对信息；若仍有异议，可申请平台人工核查，经您确认后才创建工单。",
+    "ticket_id": null,
+    "status": "summary_only"
+  },
+  "query_plan": [
+    {
+      "tool": "get_refund",
+      "record_id": "R999"
+    }
+  ],
+  "unsupported_actions": []
+}

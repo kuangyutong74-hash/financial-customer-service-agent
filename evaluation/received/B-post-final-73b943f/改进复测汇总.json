@@ -1,0 +1,24 @@
+{
+  "定向复测": {
+    "run_id": "114bc2fa-785f-4407-a7a0-21240abb467d",
+    "total": 4,
+    "auto_passed": 4,
+    "combined_passed": 4,
+    "failed": []
+  },
+  "全量回归": {
+    "run_id": "f9931ed9-fde3-4da4-b224-a4e4f1304b96",
+    "total": 28,
+    "auto_passed": 28,
+    "combined_passed": 26,
+    "failed": [
+      "BIZ-026",
+      "BIZ-038"
+    ]
+  },
+  "commit": "73b943f11278aa0fbebd3123ad62c57e37a245ea",
+  "label": "最终集反馈后的改进复测",
+  "original_commit": "ca202ea83668caaafb96eeb66fe4dbaeea54c111",
+  "original_combined_passed": 24,
+  "original_total": 28
+}

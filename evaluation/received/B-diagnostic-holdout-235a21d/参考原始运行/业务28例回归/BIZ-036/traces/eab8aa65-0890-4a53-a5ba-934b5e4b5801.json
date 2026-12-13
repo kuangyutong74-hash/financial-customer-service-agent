@@ -1,0 +1,83 @@
+{
+  "trace_id": "eab8aa65-0890-4a53-a5ba-934b5e4b5801",
+  "prompt_version": "customer-service-v8-query-coverage-mixed-intents",
+  "session_id": "S001",
+  "actor_id": "U001",
+  "messages": [
+    {
+      "role": "user",
+      "content": "查扣费记录。"
+    },
+    {
+      "role": "assistant",
+      "content": "当前账户扣费记录：\n暂无扣费记录。"
+    }
+  ],
+  "tool_calls": [
+    {
+      "request": {
+        "request_id": "8b425ad3-b5fb-4fc4-b8c8-1cb5d89ca4a4",
+        "session_id": "S001",
+        "actor_id": "U001",
+        "tool": "list_charges",
+        "arguments": {},
+        "confirmation_id": null,
+        "idempotency_key": null
+      },
+      "result": {
+        "request_id": "8b425ad3-b5fb-4fc4-b8c8-1cb5d89ca4a4",
+        "ok": true,
+        "code": "OK",
+        "message": "查询成功",
+        "data": {
+          "charges": []
+        },
+        "event_id": null
+      },
+      "latency_ms": 4
+    }
+  ],
+  "model_calls": [
+    {
+      "stage": "service_decision",
+      "requested_model": "deepseek-v4-flash",
+      "returned_model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 1191,
+        "completion_tokens": 132,
+        "total_tokens": 1323,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        },
+        "prompt_cache_hit_tokens": 1024,
+        "prompt_cache_miss_tokens": 167
+      },
+      "response_id": "2e7a54d7-7c72-4553-9821-67b3c751288e",
+      "decision": {
+        "action": "query",
+        "explicit_request": false,
+        "charge_id": "",
+        "reason": "",
+        "query_tasks": [
+          {
+            "tool": "list_charges",
+            "record_id": ""
+          }
+        ],
+        "unsupported_actions": []
+      }
+    }
+  ],
+  "policy_refs": [],
+  "ui_action": null,
+  "latency_ms": 2072,
+  "error_code": null,
+  "resolution_summary": null,
+  "query_plan": [
+    {
+      "tool": "list_charges",
+      "record_id": ""
+    }
+  ],
+  "unsupported_actions": []
+}

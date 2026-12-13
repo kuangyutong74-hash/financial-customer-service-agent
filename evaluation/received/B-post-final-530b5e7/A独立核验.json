@@ -1,0 +1,19 @@
+{
+  "commit": "530b5e7",
+  "archive_sha256": "b58ea2065d1318e892c1a01f97572234c9f182bd29a70b6a4ede8b46c8520b6f",
+  "runs": {
+    "定向": {
+      "run_id": "99abac3a-b1a8-45e6-9453-e02f2588833b",
+      "auto_passed": 3,
+      "combined_passed": 3,
+      "database_assertions_rechecked": true
+    },
+    "全量": {
+      "run_id": "ecc6ead4-48fc-4717-8e25-5c91a8a1a5e1",
+      "auto_passed": 28,
+      "combined_passed": 28,
+      "database_assertions_rechecked": true
+    }
+  },
+  "method": "重新计算评分，核对用例覆盖、数据集哈希、实际数据库断言、回复与轨迹一致；未重新调用模型，未替代B的人工判分。"
+}

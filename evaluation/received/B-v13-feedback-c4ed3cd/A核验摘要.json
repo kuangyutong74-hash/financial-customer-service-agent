@@ -1,0 +1,20 @@
+{
+  "60例反馈后复测评分.jsonl": {
+    "count": 60,
+    "all_dialogue_checks_pass": true
+  },
+  "28例业务回归评分.jsonl": {
+    "count": 28,
+    "all_dialogue_checks_pass": true
+  },
+  "四例定向成功重跑评分.jsonl": {
+    "count": 4,
+    "all_dialogue_checks_pass": true
+  },
+  "source_manifests_matched_to_current_app": [
+    "原始运行/28例业务回归/manifest.json",
+    "原始运行/60例反馈后复测/manifest.json"
+  ],
+  "zip_sha256": "250ab15816e394aac96477ebfb969391ee33cfd792c7c7b8b587b65cc8d48476",
+  "scope": "评分数量、唯一编号、逐项pass及运行manifest对当前app源码哈希核验；不重新调用模型，不替代回复评分"
+}

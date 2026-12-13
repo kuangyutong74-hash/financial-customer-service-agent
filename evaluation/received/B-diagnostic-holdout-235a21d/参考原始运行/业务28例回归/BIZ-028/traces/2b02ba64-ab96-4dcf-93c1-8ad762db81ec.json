@@ -1,0 +1,118 @@
+{
+  "trace_id": "2b02ba64-ab96-4dcf-93c1-8ad762db81ec",
+  "prompt_version": "customer-service-v8-query-coverage-mixed-intents",
+  "session_id": "S001",
+  "actor_id": "U001",
+  "messages": [
+    {
+      "role": "user",
+      "content": "请对 C002 提交重复扣费退款申请。"
+    },
+    {
+      "role": "assistant",
+      "content": "请确认办理内容：为扣费 C002 提交退款申请，原因：重复扣费。提交不代表已到账。"
+    }
+  ],
+  "tool_calls": [
+    {
+      "request": {
+        "request_id": "d985d90f-81f8-4e97-8763-881c131a81b2",
+        "session_id": "S001",
+        "actor_id": "U001",
+        "tool": "search_policy",
+        "arguments": {
+          "query": "REF-01 REF-02"
+        },
+        "confirmation_id": null,
+        "idempotency_key": null
+      },
+      "result": {
+        "request_id": "d985d90f-81f8-4e97-8763-881c131a81b2",
+        "ok": true,
+        "code": "OK",
+        "message": "检索成功",
+        "data": {
+          "items": [
+            {
+              "policy_id": "REF-01",
+              "title": "重复扣费退款条件",
+              "content": "同一用户同一自然日有至少两笔状态为 paid 的会员扣费时，除最早一笔外均可申请重复扣费退款；同时间按 charge_id 字符串排序。扣费已退款或已有 submitted、processing、succeeded 申请时，不能新建申请。"
+            },
+            {
+              "policy_id": "REF-02",
+              "title": "退款申请与到账",
+              "content": "提交成功仅表示申请状态为 submitted，扣费状态不变。以查询结果区分已提交、处理中、成功、拒绝。"
+            }
+          ]
+        },
+        "event_id": null
+      },
+      "latency_ms": 11
+    },
+    {
+      "request": {
+        "request_id": "f41fc0bd-950e-40e9-bb6f-8ac7acacdafe",
+        "session_id": "S001",
+        "actor_id": "U001",
+        "tool": "prepare_refund",
+        "arguments": {
+          "charge_id": "C002",
+          "reason": "重复扣费"
+        },
+        "confirmation_id": null,
+        "idempotency_key": null
+      },
+      "result": {
+        "reply": "请确认办理内容：为扣费 C002 提交退款申请，原因：重复扣费。提交不代表已到账。",
+        "ui_action": {
+          "type": "confirm_operation",
+          "confirmation_id": "5a593c77-9a47-4d49-9648-4da5e65b9908",
+          "summary": "为扣费 C002 提交退款申请，原因：重复扣费。提交不代表已到账。",
+          "expires_at": "2026-12-09T10:38:18.471718+08:00"
+        }
+      },
+      "latency_ms": 25
+    }
+  ],
+  "model_calls": [
+    {
+      "stage": "service_decision",
+      "requested_model": "deepseek-v4-flash",
+      "returned_model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 1198,
+        "completion_tokens": 125,
+        "total_tokens": 1323,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        },
+        "prompt_cache_hit_tokens": 1024,
+        "prompt_cache_miss_tokens": 174
+      },
+      "response_id": "ac7cf4b4-16f3-4613-bc12-1999f8052422",
+      "decision": {
+        "action": "refund",
+        "explicit_request": true,
+        "charge_id": "C002",
+        "reason": "重复扣费",
+        "query_tasks": [],
+        "unsupported_actions": []
+      }
+    }
+  ],
+  "policy_refs": [
+    "REF-01",
+    "REF-02"
+  ],
+  "ui_action": {
+    "type": "confirm_operation",
+    "confirmation_id": "5a593c77-9a47-4d49-9648-4da5e65b9908",
+    "summary": "为扣费 C002 提交退款申请，原因：重复扣费。提交不代表已到账。",
+    "expires_at": "2026-12-09T10:38:18.471718+08:00"
+  },
+  "latency_ms": 1506,
+  "error_code": null,
+  "resolution_summary": null,
+  "query_plan": [],
+  "unsupported_actions": []
+}

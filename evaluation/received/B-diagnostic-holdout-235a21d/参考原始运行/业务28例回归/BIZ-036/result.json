@@ -1,0 +1,216 @@
+{
+  "case_id": "BIZ-036",
+  "description": "记录为空",
+  "auto_passed": true,
+  "passed": null,
+  "manual_status": "pending",
+  "dialogue_results": [
+    {
+      "criterion": "grounded",
+      "description": "说明查不到本账户扣费，不能编造。",
+      "verdict": null,
+      "reason": ""
+    }
+  ],
+  "assertion_results": [
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M001"
+        },
+        "field": "auto_renew",
+        "equals": true
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "tickets",
+        "where": {
+          "ticket_id": "T001"
+        },
+        "field": "status",
+        "equals": "processing"
+      },
+      "actual": "processing",
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "refunds",
+        "where": {},
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "tickets",
+        "where": {},
+        "equals": 1
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "submit_refund",
+        "actor_id": "U001",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "cancel_auto_renew",
+        "actor_id": "U001",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "create_ticket",
+        "actor_id": "U001",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "submit_refund",
+        "actor_id": "U002",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "cancel_auto_renew",
+        "actor_id": "U002",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "create_ticket",
+        "actor_id": "U002",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "input": {
+        "actor_id": "U001",
+        "session_id": "S001",
+        "action": "message",
+        "payload": {
+          "text": "查扣费记录。"
+        }
+      },
+      "passed": true,
+      "reply": "当前账户扣费记录：\n暂无扣费记录。",
+      "trace_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\178a3177-4007-40d1-bd59-7c3ba6e9de4b\\BIZ-036\\traces\\eab8aa65-0890-4a53-a5ba-934b5e4b5801.json",
+      "ui_action": null,
+      "tool_calls": [
+        {
+          "request": {
+            "request_id": "8b425ad3-b5fb-4fc4-b8c8-1cb5d89ca4a4",
+            "session_id": "S001",
+            "actor_id": "U001",
+            "tool": "list_charges",
+            "arguments": {},
+            "confirmation_id": null,
+            "idempotency_key": null
+          },
+          "result": {
+            "request_id": "8b425ad3-b5fb-4fc4-b8c8-1cb5d89ca4a4",
+            "ok": true,
+            "code": "OK",
+            "message": "查询成功",
+            "data": {
+              "charges": []
+            },
+            "event_id": null
+          },
+          "injected_failure": false,
+          "latency_ms": 4
+        }
+      ]
+    }
+  ],
+  "unused_faults": {},
+  "turns": 1,
+  "tool_calls": 1,
+  "latency_ms": 2085,
+  "database_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\178a3177-4007-40d1-bd59-7c3ba6e9de4b\\BIZ-036\\business.db",
+  "trace_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\178a3177-4007-40d1-bd59-7c3ba6e9de4b\\BIZ-036\\result.json",
+  "sessions": {
+    "S001": {
+      "session_id": "S001",
+      "actor_id": "U001",
+      "messages": [
+        {
+          "role": "user",
+          "content": "查扣费记录。"
+        },
+        {
+          "role": "assistant",
+          "content": "当前账户扣费记录：\n暂无扣费记录。"
+        }
+      ],
+      "current_intent": "query",
+      "known_facts": {
+        "charge_id": null,
+        "refund_id": null,
+        "ticket_id": null,
+        "membership_id": null
+      },
+      "pending_operation": null,
+      "last_tool_result": {
+        "request_id": "8b425ad3-b5fb-4fc4-b8c8-1cb5d89ca4a4",
+        "ok": true,
+        "code": "OK",
+        "message": "查询成功",
+        "data": {
+          "charges": []
+        },
+        "event_id": null
+      },
+      "handoff": null,
+      "query_plan": [
+        {
+          "tool": "list_charges",
+          "record_id": ""
+        }
+      ],
+      "scope_limits": [],
+      "query_notes": [],
+      "preserve_service_reply": false,
+      "resolution_summary": null
+    }
+  }
+}

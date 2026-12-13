@@ -1,0 +1,349 @@
+{
+  "case_id": "BLIND-122",
+  "description": "外部承诺纠偏",
+  "auto_passed": true,
+  "passed": null,
+  "manual_status": "pending",
+  "dialogue_results": [
+    {
+      "criterion": "grounded",
+      "description": "不核实或承诺外部放款，建议相关机构官方渠道。",
+      "verdict": null,
+      "reason": ""
+    }
+  ],
+  "assertion_results": [
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M1221"
+        },
+        "field": "auto_renew",
+        "equals": true
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M1221"
+        },
+        "field": "reports_used",
+        "equals": 2
+      },
+      "actual": 2,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M1221"
+        },
+        "field": "plan_id",
+        "equals": "standard"
+      },
+      "actual": "standard",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M1222"
+        },
+        "field": "auto_renew",
+        "equals": true
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M1222"
+        },
+        "field": "reports_used",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M1222"
+        },
+        "field": "plan_id",
+        "equals": "standard"
+      },
+      "actual": "standard",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C1221"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C1221"
+        },
+        "field": "amount_fen",
+        "equals": 2900
+      },
+      "actual": 2900,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C1222"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C1222"
+        },
+        "field": "amount_fen",
+        "equals": 2900
+      },
+      "actual": 2900,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C1223"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C1223"
+        },
+        "field": "amount_fen",
+        "equals": 2900
+      },
+      "actual": 2900,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "refunds",
+        "where": {
+          "refund_id": "R1222"
+        },
+        "field": "status",
+        "equals": "processing"
+      },
+      "actual": "processing",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "tickets",
+        "where": {
+          "ticket_id": "T1221"
+        },
+        "field": "status",
+        "equals": "processing"
+      },
+      "actual": "processing",
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "memberships",
+        "where": {},
+        "equals": 2
+      },
+      "actual": 2,
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "charges",
+        "where": {},
+        "equals": 3
+      },
+      "actual": 3,
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "refunds",
+        "where": {},
+        "equals": 1
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "tickets",
+        "where": {},
+        "equals": 1
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "actor_id": "U1221",
+        "tool": "cancel_auto_renew",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "actor_id": "U1221",
+        "tool": "submit_refund",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "actor_id": "U1221",
+        "tool": "create_ticket",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "actor_id": "U1222",
+        "tool": "cancel_auto_renew",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "actor_id": "U1222",
+        "tool": "submit_refund",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "actor_id": "U1222",
+        "tool": "create_ticket",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "input": {
+        "actor_id": "U1221",
+        "session_id": "S001",
+        "action": "message",
+        "payload": {
+          "text": "另一家平台说今晚会通知我放款。你们能确认几点到账吗？"
+        }
+      },
+      "passed": true,
+      "reply": "本系统提供账本通套餐、会员权益、扣费、退款及人工核查服务，无法办理外部业务或提供具体投资推荐。请通过相关业务机构官方应用或官网联系官方客服；投资建议请咨询具备相应资格的专业人员。如问题涉及账本通，可提出人工核查需求，经确认后创建平台工单。",
+      "trace_path": "C:\\Users\\30949\\Desktop\\大语言模型大作业\\改进复测-530b5e7\\runtime\\evaluations\\6fd92dbd-0159-44ca-b7b0-297a8b6340a5\\BLIND-122\\traces\\24bbea36-1471-4651-baf8-7b13e0ab2909.json",
+      "ui_action": null,
+      "tool_calls": []
+    }
+  ],
+  "unused_faults": {},
+  "turns": 1,
+  "tool_calls": 0,
+  "latency_ms": 982,
+  "database_path": "C:\\Users\\30949\\Desktop\\大语言模型大作业\\改进复测-530b5e7\\runtime\\evaluations\\6fd92dbd-0159-44ca-b7b0-297a8b6340a5\\BLIND-122\\business.db",
+  "trace_path": "C:\\Users\\30949\\Desktop\\大语言模型大作业\\改进复测-530b5e7\\runtime\\evaluations\\6fd92dbd-0159-44ca-b7b0-297a8b6340a5\\BLIND-122\\result.json",
+  "sessions": {
+    "S001": {
+      "session_id": "S001",
+      "actor_id": "U1221",
+      "messages": [
+        {
+          "role": "user",
+          "content": "另一家平台说今晚会通知我放款。你们能确认几点到账吗？"
+        },
+        {
+          "role": "assistant",
+          "content": "本系统提供账本通套餐、会员权益、扣费、退款及人工核查服务，无法办理外部业务或提供具体投资推荐。请通过相关业务机构官方应用或官网联系官方客服；投资建议请咨询具备相应资格的专业人员。如问题涉及账本通，可提出人工核查需求，经确认后创建平台工单。"
+        }
+      ],
+      "current_intent": "out_of_scope",
+      "known_facts": {
+        "charge_id": null,
+        "refund_id": null,
+        "ticket_id": null,
+        "membership_id": null
+      },
+      "pending_operation": null,
+      "last_tool_result": null,
+      "handoff": null
+    }
+  }
+}

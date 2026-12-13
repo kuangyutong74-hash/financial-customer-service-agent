@@ -1,0 +1,54 @@
+{
+  "trace_id": "5add3f4c-5392-4721-9aae-0e1263934f46",
+  "prompt_version": "customer-service-v8-query-coverage-mixed-intents",
+  "session_id": "S001",
+  "actor_id": "U001",
+  "messages": [
+    {
+      "role": "user",
+      "content": "请对 C002 提交重复扣费退款申请。"
+    },
+    {
+      "role": "assistant",
+      "content": "请确认办理内容：为扣费 C002 提交退款申请，原因：重复扣费。提交不代表已到账。"
+    },
+    {
+      "role": "assistant",
+      "content": "本次工具执行前失败，未取得结果、未办理业务，请稍后重试。\n\n处理说明与交接摘要（仅整理信息，不代表已创建工单或人工已接单）\n无法继续的原因：模型或业务工具暂不可用，无法核实本次处理结果。\n已知信息：\n- 用户描述（未核实）：请对 C002 提交重复扣费退款申请。\n- 工具已核实：charge_id=C002\n待办事项：\n- 恢复服务后核验当前业务状态；涉及办理时使用原请求和去重键核验，避免重复提交。\n下一步：可稍后重试；如需平台人工核查，请提出建工单请求。工具不可用时不能保证工单能创建。"
+    }
+  ],
+  "tool_calls": [
+    {
+      "source": "confirmation_control",
+      "confirmation_id": "4b931033-8f7c-4821-9081-5b511af2393b",
+      "result": {
+        "request_id": "91941b66-77da-4d1b-b8c1-6d0a1008b96a",
+        "ok": false,
+        "code": "TOOL_UNAVAILABLE",
+        "message": "本次工具执行前失败，未取得结果、未办理业务，请稍后重试。",
+        "data": null,
+        "event_id": null
+      }
+    }
+  ],
+  "model_calls": [],
+  "policy_refs": [],
+  "ui_action": null,
+  "latency_ms": 9,
+  "error_code": null,
+  "resolution_summary": {
+    "reason": "模型或业务工具暂不可用，无法核实本次处理结果。",
+    "known_facts": [
+      "用户描述（未核实）：请对 C002 提交重复扣费退款申请。",
+      "工具已核实：charge_id=C002"
+    ],
+    "pending_items": [
+      "恢复服务后核验当前业务状态；涉及办理时使用原请求和去重键核验，避免重复提交。"
+    ],
+    "next_step": "可稍后重试；如需平台人工核查，请提出建工单请求。工具不可用时不能保证工单能创建。",
+    "ticket_id": null,
+    "status": "summary_only"
+  },
+  "query_plan": [],
+  "unsupported_actions": []
+}

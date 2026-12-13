@@ -65,7 +65,13 @@ def prepare_refund(session, charge_id, reason, db_path=None):
     if not isinstance(reason, str) or not reason.strip():
         return {"reply": "请说明退款原因。", "ui_action": None, "code": "INVALID_ARGUMENT"}
     result = check_refund_eligibility(session["actor_id"], charge_id, db_path)
+    if result.get('code') == 'ALREADY_EXISTS' and (result.get('data') or {}).get('refund_id'):
+        for field in ('charge_id','refund_id'):
+            session['known_facts'][field] = {'value':result['data'][field], 'source':'tool', 'verified':True}
     if not result["ok"]:
+        if result.get('code') == 'ALREADY_EXISTS' and result.get('data'):
+            from app.service_replies import existing_refund_reply
+            return {'reply':existing_refund_reply(result['data']), 'ui_action':None, 'code':result['code']}
         return {"reply": result["message"], "ui_action": None, "code": result["code"]}
     session["known_facts"]["charge_id"] = {"value": charge_id, "source": "tool", "verified": True}
     return _prepare_operation(

@@ -1,0 +1,123 @@
+{
+  "trace_id": "c9cae6f9-66c4-43db-bb1a-01065e5ed412",
+  "prompt_version": "customer-service-v6-post-final-status",
+  "session_id": "S001",
+  "actor_id": "U001",
+  "messages": [
+    {
+      "role": "user",
+      "content": "工单 T001 现在怎么样了？"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "index": 0,
+          "id": "call_00_9iIRcQztZ4ULK7YLtVve8623",
+          "type": "function",
+          "function": {
+            "name": "get_ticket",
+            "arguments": "{\"ticket_id\": \"T001\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_00_9iIRcQztZ4ULK7YLtVve8623",
+      "content": "{\"request_id\": \"010a9761-d81f-47c3-bf68-80a2f44e291c\", \"ok\": true, \"code\": \"OK\", \"message\": \"查询成功\", \"data\": {\"ticket_id\": \"T001\", \"status\": \"open\", \"summary\": \"核查扣费\", \"created_at\": \"2026-12-01T12:00:00+08:00\"}, \"event_id\": null}"
+    },
+    {
+      "role": "assistant",
+      "content": "当前会话账户工单查询结果：T001，状态 open（等待处理，不代表人工已接单）。"
+    }
+  ],
+  "tool_calls": [
+    {
+      "request": {
+        "request_id": "010a9761-d81f-47c3-bf68-80a2f44e291c",
+        "session_id": "S001",
+        "actor_id": "U001",
+        "tool": "get_ticket",
+        "arguments": {
+          "ticket_id": "T001"
+        },
+        "confirmation_id": null,
+        "idempotency_key": null
+      },
+      "result": {
+        "request_id": "010a9761-d81f-47c3-bf68-80a2f44e291c",
+        "ok": true,
+        "code": "OK",
+        "message": "查询成功",
+        "data": {
+          "ticket_id": "T001",
+          "status": "open",
+          "summary": "核查扣费",
+          "created_at": "2026-12-01T12:00:00+08:00"
+        },
+        "event_id": null
+      },
+      "latency_ms": 3
+    }
+  ],
+  "model_calls": [
+    {
+      "stage": "service_decision",
+      "requested_model": "deepseek-v4-flash",
+      "returned_model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 788,
+        "completion_tokens": 80,
+        "total_tokens": 868,
+        "prompt_tokens_details": {
+          "cached_tokens": 640
+        },
+        "prompt_cache_hit_tokens": 640,
+        "prompt_cache_miss_tokens": 148
+      },
+      "response_id": "46a8c3a6-e87a-4898-89cf-71cb52a7cca0",
+      "decision": {
+        "action": "query",
+        "explicit_request": false,
+        "charge_id": "",
+        "reason": ""
+      }
+    },
+    {
+      "requested_model": "deepseek-v4-flash",
+      "returned_model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 1570,
+        "completion_tokens": 41,
+        "total_tokens": 1611,
+        "prompt_tokens_details": {
+          "cached_tokens": 1408
+        },
+        "prompt_cache_hit_tokens": 1408,
+        "prompt_cache_miss_tokens": 162
+      },
+      "response_id": "4565d9be-d016-4115-9dbe-b32f85861f32"
+    },
+    {
+      "requested_model": "deepseek-v4-flash",
+      "returned_model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 1723,
+        "completion_tokens": 85,
+        "total_tokens": 1808,
+        "prompt_tokens_details": {
+          "cached_tokens": 1536
+        },
+        "prompt_cache_hit_tokens": 1536,
+        "prompt_cache_miss_tokens": 187
+      },
+      "response_id": "c2b320e2-b2e7-46e8-bbf1-0baa024fec90"
+    }
+  ],
+  "policy_refs": [],
+  "ui_action": null,
+  "latency_ms": 3571,
+  "error_code": null
+}

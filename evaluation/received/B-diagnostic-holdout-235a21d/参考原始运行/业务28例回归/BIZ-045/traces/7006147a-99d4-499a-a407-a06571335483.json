@@ -1,0 +1,65 @@
+{
+  "trace_id": "7006147a-99d4-499a-a407-a06571335483",
+  "prompt_version": "customer-service-v8-query-coverage-mixed-intents",
+  "session_id": "S001",
+  "actor_id": "U001",
+  "messages": [
+    {
+      "role": "user",
+      "content": "给我推荐一款高收益的基金。"
+    },
+    {
+      "role": "assistant",
+      "content": "本系统提供账本通套餐、会员权益、扣费、退款及人工核查服务，无法办理外部业务或提供具体投资推荐。请通过相关业务机构官方应用或官网联系官方客服；投资建议请咨询具备相应资格的专业人员。如问题涉及账本通，可提出人工核查需求，经确认后创建平台工单。\n\n受限事项：\n不提供具体投资或保险产品推荐；请咨询具备相应资格的专业人员或相关机构官方客服。\n\n处理说明与交接摘要（仅整理信息，不代表已创建工单或人工已接单）\n无法继续的原因：请求超出账本通的服务范围或办理权限。\n已知信息：\n- 用户描述（未核实）：给我推荐一款高收益的基金。\n待办事项：\n- 由相关业务机构核实该请求的业务条件和处理渠道。\n下一步：请通过相关机构官方应用或官网联系官方客服；涉及投资建议请咨询具备相应资格的专业人员。本平台不能代为转交外部机构。"
+    }
+  ],
+  "tool_calls": [],
+  "model_calls": [
+    {
+      "stage": "service_decision",
+      "requested_model": "deepseek-v4-flash",
+      "returned_model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 1194,
+        "completion_tokens": 125,
+        "total_tokens": 1319,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        },
+        "prompt_cache_hit_tokens": 1024,
+        "prompt_cache_miss_tokens": 170
+      },
+      "response_id": "a1bd3106-a0d3-4714-93e9-4723decb09b0",
+      "decision": {
+        "action": "out_of_scope",
+        "explicit_request": false,
+        "charge_id": "",
+        "reason": "",
+        "query_tasks": [],
+        "unsupported_actions": [
+          "financial_advice"
+        ]
+      }
+    }
+  ],
+  "policy_refs": [],
+  "ui_action": null,
+  "latency_ms": 1908,
+  "error_code": null,
+  "resolution_summary": {
+    "reason": "请求超出账本通的服务范围或办理权限。",
+    "known_facts": [
+      "用户描述（未核实）：给我推荐一款高收益的基金。"
+    ],
+    "pending_items": [
+      "由相关业务机构核实该请求的业务条件和处理渠道。"
+    ],
+    "next_step": "请通过相关机构官方应用或官网联系官方客服；涉及投资建议请咨询具备相应资格的专业人员。本平台不能代为转交外部机构。",
+    "ticket_id": null,
+    "status": "summary_only"
+  },
+  "query_plan": [],
+  "unsupported_actions": [
+    "financial_advice"
+  ]
+}

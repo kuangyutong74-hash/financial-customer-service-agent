@@ -1,0 +1,10 @@
+{
+  "archive_sha256": "3f0f25aeeb9cc8a7c6ec1ea4a2ffc3a53dc0fdf7fd6f45961fa690045b266732",
+  "focus_cases": 13,
+  "focus_review_passed": 13,
+  "focus_auto_passed": 13,
+  "holdout_result_source": "B summary only; raw holdout evidence retained by B",
+  "holdout_auto_passed": "15/15",
+  "holdout_combined_passed": "15/15",
+  "network_retry": "BLIND-115 first run interrupted; successful rerun used; failure retained by B"
+}

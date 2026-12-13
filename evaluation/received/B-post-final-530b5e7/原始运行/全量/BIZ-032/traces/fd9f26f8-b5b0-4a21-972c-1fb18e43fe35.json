@@ -1,0 +1,43 @@
+{
+  "trace_id": "fd9f26f8-b5b0-4a21-972c-1fb18e43fe35",
+  "prompt_version": "customer-service-v6-post-final-status",
+  "session_id": "S001",
+  "actor_id": "U001",
+  "messages": [
+    {
+      "role": "user",
+      "content": "请帮我建人工工单核查 C002。"
+    },
+    {
+      "role": "assistant",
+      "content": "请确认办理内容：创建人工核查工单，类别：billing；摘要：请帮我建人工工单核查 C002。。已知信息：用户描述：请帮我建人工工单核查 C002。；工具查询：{\"charge_id\": \"C002\", \"amount_fen\": 2900, \"charged_at\": \"2026-12-01T11:00:00+08:00\", \"status\": \"paid\"}。待核查：人工核查上述问题，核实原因并反馈用户。创建后等待处理，不代表人工已接单。"
+    },
+    {
+      "role": "assistant",
+      "content": "人工核查工单已创建，工单编号：T-60f0f5e2-fc4f-481b-98c2-b2c29d538a25，事项：请帮我建人工工单核查 C002。，状态为 open，等待处理；不代表人工已接单或问题已解决。"
+    }
+  ],
+  "tool_calls": [
+    {
+      "source": "confirmation_control",
+      "confirmation_id": "53db6dc7-9105-4d00-8adf-5e618f451b6f",
+      "result": {
+        "request_id": "0d09bbb0-fe8f-4291-bece-2ad51ff8bbe3",
+        "ok": true,
+        "code": "OK",
+        "message": "人工核查工单已创建，工单编号：T-60f0f5e2-fc4f-481b-98c2-b2c29d538a25，事项：请帮我建人工工单核查 C002。，状态为 open，等待处理；不代表人工已接单或问题已解决。",
+        "data": {
+          "ticket_id": "T-60f0f5e2-fc4f-481b-98c2-b2c29d538a25",
+          "status": "open",
+          "created_at": "2026-12-08T20:14:38.307171+08:00"
+        },
+        "event_id": "f332026c-82f9-4a2c-acd4-91b54c110df8"
+      }
+    }
+  ],
+  "model_calls": [],
+  "policy_refs": [],
+  "ui_action": null,
+  "latency_ms": 19,
+  "error_code": null
+}

@@ -1,0 +1,54 @@
+{
+  "trace_id": "d0766b2d-f774-4629-b779-6b54fdec0bd7",
+  "prompt_version": "customer-service-v10-query-boundaries-recovery",
+  "session_id": "VERIFY-S1",
+  "actor_id": "U1041",
+  "messages": [
+    {
+      "role": "user",
+      "content": "看看本月收支汇总，收入和支出合计是多少？"
+    },
+    {
+      "role": "assistant",
+      "content": "实际收支数据查询：\n\n受限事项：\n账本通基础版支持月度收支汇总，且不占用详细分析报告额度。但当前教学模拟数据库没有个人记账流水，无法查询或计算你的实际月度收入、支出及汇总；不能用会员扣费明细代替收支汇总。若需核查平台的汇总功能，可申请人工核查工单，经确认后创建。"
+    }
+  ],
+  "tool_calls": [],
+  "model_calls": [
+    {
+      "stage": "service_decision",
+      "requested_model": "deepseek-v4-flash",
+      "returned_model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 1455,
+        "completion_tokens": 126,
+        "total_tokens": 1581,
+        "prompt_tokens_details": {
+          "cached_tokens": 1280
+        },
+        "prompt_cache_hit_tokens": 1280,
+        "prompt_cache_miss_tokens": 175
+      },
+      "response_id": "c1671519-5f62-4dc6-a694-5a3c62240fcb",
+      "decision": {
+        "action": "out_of_scope",
+        "explicit_request": false,
+        "charge_id": "",
+        "reason": "",
+        "query_tasks": [],
+        "unsupported_actions": [
+          "monthly_summary_data"
+        ]
+      }
+    }
+  ],
+  "policy_refs": [],
+  "ui_action": null,
+  "latency_ms": 2113,
+  "error_code": null,
+  "resolution_summary": null,
+  "query_plan": [],
+  "unsupported_actions": [
+    "monthly_summary_data"
+  ]
+}

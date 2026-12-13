@@ -1,0 +1,39 @@
+{
+  "trace_id": "b56a8342-e870-47e9-809f-b850616b39aa",
+  "prompt_version": "customer-service-v6-post-final-status",
+  "session_id": "S001",
+  "actor_id": "U001",
+  "messages": [
+    {
+      "role": "user",
+      "content": "请对 C002 提交重复扣费退款申请。"
+    },
+    {
+      "role": "assistant",
+      "content": "请确认办理内容：为扣费 C002 提交退款申请，原因：重复扣费。提交不代表已到账。"
+    },
+    {
+      "role": "assistant",
+      "content": "确认已过期，请重新发起办理。"
+    }
+  ],
+  "tool_calls": [
+    {
+      "source": "confirmation_control",
+      "confirmation_id": "600d794e-7ce7-4aca-a704-236d751e4e4a",
+      "result": {
+        "request_id": "7a01121c-8d4e-4c77-b7ae-51dddd2a4c4b",
+        "ok": false,
+        "code": "CONFIRMATION_EXPIRED",
+        "message": "确认已过期，请重新发起办理。",
+        "data": null,
+        "event_id": null
+      }
+    }
+  ],
+  "model_calls": [],
+  "policy_refs": [],
+  "ui_action": null,
+  "latency_ms": 21,
+  "error_code": null
+}

@@ -1,0 +1,10 @@
+{
+  "run_id": "178a3177-4007-40d1-bd59-7c3ba6e9de4b",
+  "completed": 28,
+  "planned": 28,
+  "auto_passed": 28,
+  "auto_failed": 0,
+  "fully_passed": 0,
+  "manual_pending": 28,
+  "note": "自动检查通过不等于任务最终通过，人工未评分项不能计为成功。"
+}

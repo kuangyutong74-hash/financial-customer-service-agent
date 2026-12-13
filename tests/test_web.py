@@ -72,6 +72,90 @@ class WebTests(unittest.TestCase):
         self.assertIsNone(self.app.session_state["service_session"]["pending_operation"])
         self.assertEqual(self.scalar("SELECT COUNT(*) FROM audit_events"), 0)
 
+    def test_boundary_users_are_available_and_can_be_selected(self):
+        self.start()
+        for uid in ('U101','U104'):
+            self.app.selectbox(key='actor_selector').select(uid).run()
+            self.assertEqual(len(self.app.exception),0)
+            self.assertEqual(uid,self.app.session_state['service_session']['actor_id'])
+            self.assertFalse(self.app.chat_input[0].disabled)
+
+    def test_repeated_new_conversations_can_send_and_answer(self):
+        self.start()
+        previous=None
+        for index in range(3):
+            self.app.button(key='new_conversation').click().run()
+            self.assertEqual(len(self.app.exception),0)
+            current=self.app.session_state['service_session']['session_id']
+            self.assertNotEqual(previous,current)
+            self.assertEqual([],self.app.session_state['turns'])
+            self.assertFalse(self.app.chat_input[0].disabled)
+            self.app.chat_input[0].set_value('咨询权益'+str(index)).run()
+            self.assertEqual(len(self.app.exception),0)
+            self.assertEqual(2,len(self.app.session_state['turns']))
+            self.assertEqual('咨询权益'+str(index),self.app.session_state['turns'][0]['content'])
+            self.assertEqual(current,self.app.session_state['service_session']['session_id'])
+            previous=current
+
+    def reload_browser(self, params=None):
+        app = AppTest.from_file(str(PROJECT_ROOT / 'app/web.py'), default_timeout=15)
+        app.query_params.update(params if params is not None else dict(self.app.query_params))
+        app.run()
+        self.assertEqual(len(app.exception), 0)
+        return app
+
+    def test_browser_refresh_restores_dialogue_and_same_session(self):
+        self.start()
+        self.app.chat_input[0].set_value('只是咨询当期权益').run()
+        turns=copy.deepcopy(self.app.session_state['turns'])
+        session_id=self.app.session_state['service_session']['session_id']
+        refreshed=self.reload_browser()
+        self.assertEqual(refreshed.session_state['turns'],turns)
+        self.assertEqual(refreshed.session_state['service_session']['session_id'],session_id)
+        self.assertEqual(self.scalar('SELECT COUNT(*) FROM audit_events'),0)
+
+    def test_refresh_preserves_valid_confirmation_without_extending_it(self):
+        self.start();self.prepare()
+        pending=copy.deepcopy(self.app.session_state['service_session']['pending_operation'])
+        refreshed=self.reload_browser()
+        self.assertEqual(refreshed.session_state['service_session']['pending_operation'],pending)
+        refreshed.button(key='confirm_operation').click().run()
+        self.assertEqual(self.scalar('SELECT COUNT(*) FROM audit_events'),1)
+        self.assertIsNone(refreshed.session_state['service_session']['pending_operation'])
+
+    def test_expired_confirmation_is_not_revived_by_refresh(self):
+        self.start();self.prepare()
+        connection=get_connection(self.db)
+        try:
+            with connection:
+                connection.execute("UPDATE confirmations SET expires_at='2000-01-01T00:00:00+08:00'")
+        finally:connection.close()
+        refreshed=self.reload_browser()
+        self.assertIsNone(refreshed.session_state['service_session']['pending_operation'])
+        self.assertFalse(any(b.key=='confirm_operation' for b in refreshed.button))
+        self.assertEqual(self.scalar('SELECT COUNT(*) FROM audit_events'),0)
+
+    def test_other_workspace_cannot_restore_conversation(self):
+        from app.chat_history import new_workspace
+        self.start()
+        self.app.chat_input[0].set_value('仅本浏览器的聊天').run()
+        params=dict(self.app.query_params);params['workspace']=new_workspace()
+        refreshed=self.reload_browser(params)
+        self.assertEqual(refreshed.session_state['turns'],[])
+
+    def test_history_switch_can_return_to_both_conversations(self):
+        self.start()
+        self.app.chat_input[0].set_value('第一段查询').run()
+        first_id=self.app.session_state['service_session']['session_id']
+        self.app.button(key='new_conversation').click().run()
+        self.app.chat_input[0].set_value('第二段查询').run()
+        second_id=self.app.session_state['service_session']['session_id']
+        self.app.selectbox(key='history_selector_U001_'+second_id).select(first_id).run()
+        self.assertEqual(self.app.session_state['service_session']['session_id'],first_id)
+        self.app.selectbox(key='history_selector_U001_'+first_id).select(second_id).run()
+        self.assertEqual(self.app.session_state['service_session']['session_id'],second_id)
+        self.assertEqual(len(self.app.exception),0)
+
     def test_confirm_changes_database_and_account_panel(self):
         self.start()
         self.prepare()

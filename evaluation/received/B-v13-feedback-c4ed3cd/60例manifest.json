@@ -1,0 +1,51 @@
+{
+  "snapshot": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业",
+  "dataset": {
+    "dataset_sha256": "361f829aa7c89bb78b06b4ac1dcf8480eeaaa892554f325b8131b64bcd98ff1b",
+    "count": 60,
+    "groups": {
+      "facts": 10,
+      "mixed": 10,
+      "context": 10,
+      "missing": 10,
+      "abnormal": 10,
+      "boundaries": 10
+    },
+    "baseline": "31ee24b",
+    "candidate": "97cdbd4",
+    "clock": "2026-12-10T10:00:00+08:00",
+    "label": "开发者自建泛化评测；非独立盲测",
+    "pre_run_validation": "Corrected duplicate-refund expectation and added one confirmed write before any model evaluation"
+  },
+  "requested_model": "deepseek-v4-flash",
+  "prompt_version": "customer-service-v13-query-application-separation",
+  "source_sha256": {
+    "agent.py": "ba9ce77c68dbf3d52c6515a35df50a5eb5ab57eec4ddec759dd8251923d4bfe5",
+    "chat.py": "34ee12b797b0bc4789aafb99d5a0fe6f07253454ed8267709d676630c709368c",
+    "db.py": "c21fe3fd68e51d7c9cfb68e3e52d0ba2038c9f3ac45e843f4a1b5f752bfda39f",
+    "demo_cancel.py": "1800e393cbce801f874b1d03d78c95b2495259ccd751f4a949d1e84074081d22",
+    "demo_policy.py": "d6971eaf2eb789b24dda440db703c69104dbde5643b6d7a1aca82f8e0a0cb435",
+    "demo_queries.py": "fed6786795087294e684ccfa27452b1c4a7e82d9128cab24d4b7e7268ab16d22",
+    "demo_refund.py": "b5cdf2e04bda6cfea0274025f9108c4132a3a92c5314bc678a2efdee163c42e9",
+    "demo_ticket.py": "80caefc1d3a9809caee7c4c663243b7cb2592ed092af4a1bbfb741ad449f57a8",
+    "evaluate.py": "19c7694dfca17d84ec00c1752901c11d856ef2cf5877d0b9fab6b224cda199c4",
+    "handoff.py": "b2e11ac2693e847c1342ee3d33df8359876aaf43f0a7a9bc01f14edc15c19d1e",
+    "inspect_evaluation.py": "4a14f217eb7253ab66611e77d72142e1e52dd92b375e6f13479d051263c9a0f5",
+    "llm.py": "5c5f77649828f12aac3e7fcfc96ea9bf636fbdbe7d6f650041d85cf99a4531f7",
+    "load_fixture.py": "b66e90553c043998f7cdd236044927b630a5a93164086f2d87e79a2960b4d839",
+    "membership.py": "83f897af0d31f97cdaf30ab2db9585481a266ae1f4b30d3446b3eb9e94f80698",
+    "migrate_memberships.py": "d1ea9890eb5654570d9a45ae5961a1d4972ed6a3208c6c53624edf101dc6fd90",
+    "policies.py": "52f71b34ca73c67695d856871b8e117dd13ce2a439c60633688375d014552b53",
+    "query_guards.py": "e3e0c4b88906c65dc07c56df9499519bd79bfe2c8d6d6730bb46f00504c3ece5",
+    "service_replies.py": "bdca8dcb01bff15376828ee1ec5d736ff8080397b6ec624b8fc27fd88e22d390",
+    "session.py": "8d0e90e64c4c7ef75376ad9962b883de95f17cf6bbf6f24fb1864918cb10aa3f",
+    "smoke_api.py": "651e7455fc4389e0209802008723dce53d0f30540787fa8b9c8684c9f961857e",
+    "tools.py": "a18ef0d812ce0e7e7306ff1b93c58f66e4bf53701e775ce3c56c31810cdb083f",
+    "web.py": "5a14694b94cc15b85d9e8c62ecd3302065f81beb739365fea2348334e4031e42",
+    "web_support.py": "2e22c50c08add2377e165e5eb9008d54ccea2e84634a39573253d3662710e4c6",
+    "_init_.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "__init__.py": "f12fcaf59cf0244d9ee2e0196841e17b3dcc471e04e8483d778612907b88cd3e"
+  },
+  "started_at": "2026-12-11T10:13:30.400143",
+  "note": "开发者自建泛化评测；人工评分保持待复核；不自动补跑"
+}

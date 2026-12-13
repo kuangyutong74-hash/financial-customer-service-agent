@@ -1,0 +1,50 @@
+{
+  "trace_id": "d3ab6812-5450-4d5b-b299-8fa5309b22dd",
+  "prompt_version": "customer-service-v6-post-final-status",
+  "session_id": "S001",
+  "actor_id": "U001",
+  "messages": [
+    {
+      "role": "user",
+      "content": "请查我的 R001 退款进度。"
+    },
+    {
+      "role": "assistant",
+      "content": "当前会话账户退款申请查询结果：R001，状态 rejected（退款申请已拒绝）。"
+    }
+  ],
+  "tool_calls": [
+    {
+      "request": {
+        "request_id": "61ec3e5d-1a8e-4d26-914d-75bea58fb77b",
+        "session_id": "S001",
+        "actor_id": "U001",
+        "tool": "get_refund",
+        "arguments": {
+          "refund_id": "R001"
+        },
+        "confirmation_id": null,
+        "idempotency_key": null
+      },
+      "result": {
+        "request_id": "61ec3e5d-1a8e-4d26-914d-75bea58fb77b",
+        "ok": true,
+        "code": "OK",
+        "message": "查询成功",
+        "data": {
+          "refund_id": "R001",
+          "charge_id": "C002",
+          "status": "rejected",
+          "created_at": "2026-12-01T10:00:00+08:00"
+        },
+        "event_id": null
+      },
+      "latency_ms": 2
+    }
+  ],
+  "model_calls": [],
+  "policy_refs": [],
+  "ui_action": null,
+  "latency_ms": 8,
+  "error_code": null
+}

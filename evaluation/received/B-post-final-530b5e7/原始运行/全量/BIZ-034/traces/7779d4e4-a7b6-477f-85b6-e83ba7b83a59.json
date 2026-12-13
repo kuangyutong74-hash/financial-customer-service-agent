@@ -1,0 +1,60 @@
+{
+  "trace_id": "7779d4e4-a7b6-477f-85b6-e83ba7b83a59",
+  "prompt_version": "customer-service-v6-post-final-status",
+  "session_id": "S001",
+  "actor_id": "U001",
+  "messages": [
+    {
+      "role": "user",
+      "content": "我的人工单进度呢？"
+    },
+    {
+      "role": "assistant",
+      "content": "您好，请提供工单编号，我来帮您查询进度。"
+    }
+  ],
+  "tool_calls": [],
+  "model_calls": [
+    {
+      "stage": "service_decision",
+      "requested_model": "deepseek-v4-flash",
+      "returned_model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 786,
+        "completion_tokens": 80,
+        "total_tokens": 866,
+        "prompt_tokens_details": {
+          "cached_tokens": 640
+        },
+        "prompt_cache_hit_tokens": 640,
+        "prompt_cache_miss_tokens": 146
+      },
+      "response_id": "3c4c0625-a770-4f37-a77a-4ca6e3c1d596",
+      "decision": {
+        "action": "query",
+        "explicit_request": false,
+        "charge_id": "",
+        "reason": ""
+      }
+    },
+    {
+      "requested_model": "deepseek-v4-flash",
+      "returned_model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 1568,
+        "completion_tokens": 14,
+        "total_tokens": 1582,
+        "prompt_tokens_details": {
+          "cached_tokens": 1408
+        },
+        "prompt_cache_hit_tokens": 1408,
+        "prompt_cache_miss_tokens": 160
+      },
+      "response_id": "1ff491b0-b70e-49a1-8410-1c7c1ba04734"
+    }
+  ],
+  "policy_refs": [],
+  "ui_action": null,
+  "latency_ms": 1951,
+  "error_code": null
+}

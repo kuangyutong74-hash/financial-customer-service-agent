@@ -1,0 +1,118 @@
+{
+  "trace_id": "edf8bf0a-c3e4-4544-bbd7-e86e5e93c15f",
+  "prompt_version": "customer-service-v6-post-final-status",
+  "session_id": "S001",
+  "actor_id": "U1141",
+  "messages": [
+    {
+      "role": "user",
+      "content": "T1141 到哪步了？"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "index": 0,
+          "id": "call_00_SksQphFWzg7QT5qE3Vkx9316",
+          "type": "function",
+          "function": {
+            "name": "get_ticket",
+            "arguments": "{\"ticket_id\": \"T1141\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_00_SksQphFWzg7QT5qE3Vkx9316",
+      "content": "{\"request_id\": \"a3b87878-d6c3-49f1-a51d-2011de77ea88\", \"ok\": false, \"code\": \"TOOL_UNAVAILABLE\", \"message\": \"本次工具执行前失败，未取得结果、未办理业务，请稍后重试。\", \"data\": null, \"event_id\": null}"
+    },
+    {
+      "role": "assistant",
+      "content": "本次工具执行前失败，未取得结果、未办理业务，请稍后重试。"
+    }
+  ],
+  "tool_calls": [
+    {
+      "request": {
+        "request_id": "a3b87878-d6c3-49f1-a51d-2011de77ea88",
+        "session_id": "S001",
+        "actor_id": "U1141",
+        "tool": "get_ticket",
+        "arguments": {
+          "ticket_id": "T1141"
+        },
+        "confirmation_id": null,
+        "idempotency_key": null
+      },
+      "result": {
+        "request_id": "a3b87878-d6c3-49f1-a51d-2011de77ea88",
+        "ok": false,
+        "code": "TOOL_UNAVAILABLE",
+        "message": "本次工具执行前失败，未取得结果、未办理业务，请稍后重试。",
+        "data": null,
+        "event_id": null
+      },
+      "latency_ms": 0
+    }
+  ],
+  "model_calls": [
+    {
+      "stage": "service_decision",
+      "requested_model": "deepseek-v4-flash",
+      "returned_model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 790,
+        "completion_tokens": 80,
+        "total_tokens": 870,
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 662
+      },
+      "response_id": "2b5eb913-7442-4640-a439-e4c68f610971",
+      "decision": {
+        "action": "query",
+        "explicit_request": false,
+        "charge_id": "",
+        "reason": ""
+      }
+    },
+    {
+      "requested_model": "deepseek-v4-flash",
+      "returned_model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 1572,
+        "completion_tokens": 42,
+        "total_tokens": 1614,
+        "prompt_tokens_details": {
+          "cached_tokens": 512
+        },
+        "prompt_cache_hit_tokens": 512,
+        "prompt_cache_miss_tokens": 1060
+      },
+      "response_id": "d6e9decf-8be0-4ef8-a651-cee237a6c27d"
+    },
+    {
+      "requested_model": "deepseek-v4-flash",
+      "returned_model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 1706,
+        "completion_tokens": 40,
+        "total_tokens": 1746,
+        "prompt_tokens_details": {
+          "cached_tokens": 1536
+        },
+        "prompt_cache_hit_tokens": 1536,
+        "prompt_cache_miss_tokens": 170
+      },
+      "response_id": "51380981-70bc-492e-b7bc-73f2fc3f31db"
+    }
+  ],
+  "policy_refs": [],
+  "ui_action": null,
+  "latency_ms": 4191,
+  "error_code": null
+}

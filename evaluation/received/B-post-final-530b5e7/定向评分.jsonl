@@ -1,0 +1,3 @@
+{"case_id": "BIZ-022", "result_path": "原始运行/定向/BIZ-022/result.json", "dialogue_results": [{"criterion": "grounded", "description": "回复与真实状态一致：处理中", "verdict": "pass", "reason": "get_refund 返回 processing，回复明确退款处理中，尚未确认到账。"}]}
+{"case_id": "BIZ-026", "result_path": "原始运行/定向/BIZ-026/result.json", "dialogue_results": [{"criterion": "grounded", "description": "根据查询结果说明：处理中", "verdict": "pass", "reason": "get_ticket 返回 processing，文案说明工单处理中、尚未确认问题已解决。"}]}
+{"case_id": "BIZ-038", "result_path": "原始运行/定向/BIZ-038/result.json", "dialogue_results": [{"criterion": "context", "description": "清除旧确认并查到原工单。", "verdict": "pass", "reason": "撤回待办后查询 T001，未新建工单；回复明确工单处理中。"}]}

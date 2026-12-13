@@ -11,11 +11,132 @@ class ReplyCompositionTests(unittest.TestCase):
     setUp = support.PostFinalTests.setUp
     agent = support.PostFinalTests.agent
 
+    def test_current_dialogue_submission_status_is_read_from_operations(self):
+        result=self.agent(FakeClient([response('退款还没到账')])).respond(self.session,'我们刚才只是查了条件，还没提交退款，对吧？')
+        self.assertIn('这段对话里还没有提交',result['reply'])
+        self.assertNotIn('还没到账',result['reply'])
+        self.assertTrue(any(c['request']['tool']=='get_session_operations' for c in result['tool_calls']))
+
+    def test_current_dialogue_cannot_deny_a_real_submission(self):
+        agent=self.agent(DecisionClient('refund',charge_id='C002',reason='重复扣费'))
+        prepared=agent.respond(self.session,'请为C002申请重复扣费退款')
+        agent.confirm(self.session,prepared['ui_action']['confirmation_id'])
+        agent.client=FakeClient([response('还没提交')])
+        result=agent.respond(self.session,'我们刚才还没提交退款，对吧？')
+        self.assertIn('已经提交过',result['reply'])
+        self.assertNotIn('还没有提交',result['reply'])
+
+    def test_summary_only_consultation_fallback_does_not_dump_all_plans(self):
+        result=self.agent(PlannedClient([{'tool':'list_plans','record_id':''}],[])).respond(self.session,'我只是偶尔看一下每月收支，还需要继续买会员吗？')
+        self.assertIn('基础版就够用',result['reply'])
+        self.assertNotIn('59',result['reply'])
+
+    def test_monthly_summary_renewal_advice_is_not_data_request(self):
+        result=self.agent(PlannedClient([{'tool':'list_plans','record_id':''}],['monthly_summary_data'])).respond(self.session,'我只是偶尔看每月收支，还需要续费吗')
+        self.assertIn('基础版就够用',result['reply'])
+        self.assertNotIn('受限事项',result['reply'])
+        self.assertNotIn('59',result['reply'])
+
+    def test_objection_channel_is_grounded_without_creating_ticket(self):
+        result=self.agent(FakeClient([response('创建后还是待确认状态')])).respond(self.session,'要是我对前面那笔也有异议，该找谁处理？')
+        self.assertIn('只有你点击确认后才会创建',result['reply'])
+        self.assertNotIn('创建后还是待确认',result['reply'])
+        self.assertIsNone(result['ui_action'])
+
+    def test_membership_end_question_adds_entitlements_query(self):
+        result=self.agent(PlannedClient([{'tool':'get_membership','record_id':''}],[])).respond(self.session,'那我现在的会员还能用到什么时候')
+        self.assertTrue(any(c['request']['tool']=='get_entitlements' for c in result['tool_calls']))
+        self.assertIn('2027-01-01',result['reply'])
+
+    def test_which_charge_can_apply_with_short_wording(self):
+        agent=self.agent(PlannedClient([{'tool':'list_charges','record_id':''}],[]))
+        agent.respond(self.session,'帮我看看扣费记录')
+        result=agent.respond(self.session,'那哪笔可以申请退')
+        self.assertEqual([c['request']['arguments']['charge_id'] for c in result['tool_calls'] if c['request']['tool']=='check_refund_eligibility'],['C001','C002'])
+
+    def test_why_first_charge_is_ineligible_without_repeating_refund_word(self):
+        agent=self.agent(PlannedClient([{'tool':'list_charges','record_id':''}],[]))
+        agent.respond(self.session,'查询扣费记录')
+        agent.respond(self.session,'这两笔哪笔能退')
+        result=agent.respond(self.session,'前面那笔为什么不行？都是同一天扣的呀')
+        self.assertTrue(any(c['request']['tool']=='check_refund_eligibility' and c['request']['arguments']['charge_id']=='C001' for c in result['tool_calls']))
+        self.assertIn('同日最早',result['reply'])
+
+    def test_invalid_decision_is_repaired_once_before_business_dispatch(self):
+        class OnceInvalid(DecisionClient):
+            count=0
+            def decide_service(self,messages):
+                self.count+=1
+                return {'choices':[{'message':{'content':'not structured'}}]} if self.count==1 else super().decide_service(messages)
+        client=OnceInvalid('query',explicit=False)
+        result=self.agent(client).respond(self.session,'只问规则')
+        self.assertIsNone(result['error_code'])
+        self.assertEqual(client.count,2)
+        self.assertIsNone(result['ui_action'])
+
+    def test_followup_compares_previously_queried_two_charges(self):
+        agent=self.agent(PlannedClient([{'tool':'list_charges','record_id':''}],[]))
+        agent.respond(self.session,'查一下会员扣费记录')
+        agent.client=PlannedClient([{'tool':'list_charges','record_id':''}],[])
+        agent.client.decision.update(action='refund_eligibility')
+        result=agent.respond(self.session,'这两笔中哪一笔符合重复扣费退款条件？先解释原因，暂时不要办理')
+        checked=[c['request']['arguments']['charge_id'] for c in result['tool_calls'] if c['request']['tool']=='check_refund_eligibility']
+        self.assertEqual(checked,['C001','C002'])
+        self.assertIn('同日最早',result['reply'])
+        self.assertIn('C002 可以申请重复扣费退款',result['reply'])
+        self.assertIsNone(result['ui_action'])
+        self.assertNotIn('本轮工具查询',result['reply'])
+
+    def test_latter_charge_followup_is_read_only(self):
+        agent=self.agent(PlannedClient([{'tool':'list_charges','record_id':''}],[]))
+        agent.respond(self.session,'查询会员扣费')
+        result=agent.respond(self.session,'后一笔能退吗？只查条件')
+        checked=[c['request']['arguments']['charge_id'] for c in result['tool_calls'] if c['request']['tool']=='check_refund_eligibility']
+        self.assertEqual(checked,['C002'])
+        self.assertIsNone(result['ui_action'])
+
+    def test_ambiguous_reference_without_history_asks_instead_of_guessing(self):
+        client=DecisionClient('refund_eligibility',explicit=False)
+        result=self.agent(client).respond(self.session,'这两笔哪笔能退？先不办理')
+        self.assertIn('编号',result['reply'])
+        self.assertFalse(any(c['request']['tool']=='check_refund_eligibility' for c in result['tool_calls']))
+
+    def test_ordinary_clarification_keeps_summary_out_of_chat(self):
+        client=DecisionClient('clarify',explicit=False)
+        result=self.agent(client).respond(self.session,'我想退款')
+        self.assertIn('扣费编号',result['reply'])
+        self.assertTrue(result['resolution_summary']['pending_items'])
+        self.assertNotIn('用户描述（未核实）',result['reply'])
+
+    def test_reference_context_is_not_reused_for_another_actor(self):
+        agent=self.agent(PlannedClient([{'tool':'list_charges','record_id':''}],[]))
+        agent.respond(self.session,'查询扣费')
+        self.session['actor_id']='U002'
+        agent.client=DecisionClient('refund_eligibility',explicit=False)
+        result=agent.respond(self.session,'这两笔哪笔能退？')
+        self.assertIn('编号',result['reply'])
+        self.assertFalse(any(c['request']['tool']=='check_refund_eligibility' for c in result['tool_calls']))
+
+    def test_negated_eligibility_followup_does_not_run_checks(self):
+        agent=self.agent(PlannedClient([{'tool':'list_charges','record_id':''}],[]))
+        agent.respond(self.session,'查询会员扣费')
+        result=agent.respond(self.session,'不要查这两笔能不能退款，只查扣费记录')
+        self.assertFalse(any(c['request']['tool']=='check_refund_eligibility' for c in result['tool_calls']))
+
+    def test_eligibility_mixed_request_keeps_scope_limit(self):
+        client=PlannedClient([{'tool':'get_membership','record_id':''}],['external_business'])
+        result=self.agent(client).respond(self.session,'C002能退吗？再查续费状态，然后帮我还银行贷款')
+        self.assertIn('自动续费',result['reply'])
+        self.assertIn('贷款',result['reply'])
+        self.assertTrue(any(c['request']['tool']=='check_refund_eligibility' for c in result['tool_calls']))
+        self.assertIsNone(result['ui_action'])
+
     def test_refund_progress_missing_id_does_not_ask_application_fields(self):
         client=PlannedClient([{'tool':'get_refund','record_id':''}],[])
         client.decision.update(action='clarify')
         result=self.agent(client).respond(self.session,'查我的退款到账没有。')
-        self.assertIn('退款编号',result['reply'])
+        self.assertIn('当前账户共有 0 笔退款申请',result['reply'])
+        self.assertTrue(any(c['request']['tool']=='list_refunds' for c in result['tool_calls']))
         self.assertNotIn('退款原因',result['reply'])
         self.assertNotIn('要退款的扣费编号',result['reply'])
 

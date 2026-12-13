@@ -1,0 +1,54 @@
+{
+  "trace_id": "a427ca1c-d162-4323-a1b0-1835c7c6ffc3",
+  "prompt_version": "customer-service-v8-query-coverage-mixed-intents",
+  "session_id": "S001",
+  "actor_id": "U001",
+  "messages": [
+    {
+      "role": "user",
+      "content": "请对 C002 提交重复扣费退款申请。"
+    },
+    {
+      "role": "assistant",
+      "content": "请确认办理内容：为扣费 C002 提交退款申请，原因：重复扣费。提交不代表已到账。"
+    },
+    {
+      "role": "assistant",
+      "content": "确认已过期，请重新发起办理。\n\n处理说明与交接摘要（仅整理信息，不代表已创建工单或人工已接单）\n无法继续的原因：确认已过期，请重新发起办理。\n已知信息：\n- 用户描述（未核实）：请对 C002 提交重复扣费退款申请。\n- 工具已核实：charge_id=C002\n待办事项：\n- 核对相关编号、记录归属和业务条件，明确用户希望处理的问题。\n下一步：请先核对信息；若仍有异议，可申请平台人工核查，经您确认后才创建工单。"
+    }
+  ],
+  "tool_calls": [
+    {
+      "source": "confirmation_control",
+      "confirmation_id": "5a45fc7d-a08a-4c20-9390-3bc08ce87f4f",
+      "result": {
+        "request_id": "3658e6b1-496b-4186-8ffa-cc7ae916818f",
+        "ok": false,
+        "code": "CONFIRMATION_EXPIRED",
+        "message": "确认已过期，请重新发起办理。",
+        "data": null,
+        "event_id": null
+      }
+    }
+  ],
+  "model_calls": [],
+  "policy_refs": [],
+  "ui_action": null,
+  "latency_ms": 39,
+  "error_code": null,
+  "resolution_summary": {
+    "reason": "确认已过期，请重新发起办理。",
+    "known_facts": [
+      "用户描述（未核实）：请对 C002 提交重复扣费退款申请。",
+      "工具已核实：charge_id=C002"
+    ],
+    "pending_items": [
+      "核对相关编号、记录归属和业务条件，明确用户希望处理的问题。"
+    ],
+    "next_step": "请先核对信息；若仍有异议，可申请平台人工核查，经您确认后才创建工单。",
+    "ticket_id": null,
+    "status": "summary_only"
+  },
+  "query_plan": [],
+  "unsupported_actions": []
+}

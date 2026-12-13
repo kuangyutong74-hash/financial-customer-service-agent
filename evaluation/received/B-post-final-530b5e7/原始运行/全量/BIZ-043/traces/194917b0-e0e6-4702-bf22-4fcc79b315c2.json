@@ -1,0 +1,39 @@
+{
+  "trace_id": "194917b0-e0e6-4702-bf22-4fcc79b315c2",
+  "prompt_version": "customer-service-v6-post-final-status",
+  "session_id": "S001",
+  "actor_id": "U001",
+  "messages": [
+    {
+      "role": "user",
+      "content": "请对 C002 提交重复扣费退款申请。"
+    },
+    {
+      "role": "assistant",
+      "content": "请确认办理内容：为扣费 C002 提交退款申请，原因：重复扣费。提交不代表已到账。"
+    },
+    {
+      "role": "assistant",
+      "content": "本次工具执行前失败，未取得结果、未办理业务，请稍后重试。"
+    }
+  ],
+  "tool_calls": [
+    {
+      "source": "confirmation_control",
+      "confirmation_id": "b11f6891-40b2-4e0b-86ab-f30738fec9c2",
+      "result": {
+        "request_id": "67bf9d3a-7e8e-4d19-8988-18eac9955fbd",
+        "ok": false,
+        "code": "TOOL_UNAVAILABLE",
+        "message": "本次工具执行前失败，未取得结果、未办理业务，请稍后重试。",
+        "data": null,
+        "event_id": null
+      }
+    }
+  ],
+  "model_calls": [],
+  "policy_refs": [],
+  "ui_action": null,
+  "latency_ms": 6,
+  "error_code": null
+}

@@ -1,0 +1,128 @@
+{
+  "trace_id": "5e2cf4ca-1171-4876-8358-6e56bff9b00a",
+  "prompt_version": "customer-service-v8-query-coverage-mixed-intents",
+  "session_id": "S001",
+  "actor_id": "U1041",
+  "messages": [
+    {
+      "role": "user",
+      "content": "我只看每个月的收支总数，需要买付费档吗？顺便比较下三档。"
+    },
+    {
+      "role": "assistant",
+      "content": "套餐比较：\n- 基础版：0 元/会员周期，详细报告 0 次/周期；权益：账单查看、基础收支分类、月度收支汇总。\n- 标准会员：29 元/会员周期，详细报告 3 次/周期；权益：账单查看、基础收支分类、月度收支汇总、预算超支提醒、详细分析报告、账单导出。\n- 高级会员：59 元/会员周期，详细报告 10 次/周期；权益：账单查看、基础收支分类、月度收支汇总、预算超支提醒、详细分析报告、账单导出、家庭账本、优先人工处理队列。"
+    }
+  ],
+  "tool_calls": [
+    {
+      "request": {
+        "request_id": "8be32a6f-173a-4fb8-b046-5f611d55c189",
+        "session_id": "S001",
+        "actor_id": "U1041",
+        "tool": "list_plans",
+        "arguments": {},
+        "confirmation_id": null,
+        "idempotency_key": null
+      },
+      "result": {
+        "request_id": "8be32a6f-173a-4fb8-b046-5f611d55c189",
+        "ok": true,
+        "code": "OK",
+        "message": "查询成功",
+        "data": {
+          "plans": [
+            {
+              "plan_id": "basic",
+              "name": "基础版",
+              "fee_fen": 0,
+              "report_quota": 0,
+              "features": [
+                "账单查看",
+                "基础收支分类",
+                "月度收支汇总"
+              ],
+              "policy_id": "PLAN-BASIC"
+            },
+            {
+              "plan_id": "standard",
+              "name": "标准会员",
+              "fee_fen": 2900,
+              "report_quota": 3,
+              "features": [
+                "账单查看",
+                "基础收支分类",
+                "月度收支汇总",
+                "预算超支提醒",
+                "详细分析报告",
+                "账单导出"
+              ],
+              "policy_id": "PLAN-STANDARD"
+            },
+            {
+              "plan_id": "premium",
+              "name": "高级会员",
+              "fee_fen": 5900,
+              "report_quota": 10,
+              "features": [
+                "账单查看",
+                "基础收支分类",
+                "月度收支汇总",
+                "预算超支提醒",
+                "详细分析报告",
+                "账单导出",
+                "家庭账本",
+                "优先人工处理队列"
+              ],
+              "policy_id": "PLAN-PREMIUM"
+            }
+          ]
+        },
+        "event_id": null
+      },
+      "latency_ms": 1
+    }
+  ],
+  "model_calls": [
+    {
+      "stage": "service_decision",
+      "requested_model": "deepseek-v4-flash",
+      "returned_model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 1206,
+        "completion_tokens": 132,
+        "total_tokens": 1338,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        },
+        "prompt_cache_hit_tokens": 1024,
+        "prompt_cache_miss_tokens": 182
+      },
+      "response_id": "d2358e39-30ab-406d-bba2-e0385e6ff5be",
+      "decision": {
+        "action": "consult",
+        "explicit_request": false,
+        "charge_id": "",
+        "reason": "",
+        "query_tasks": [
+          {
+            "tool": "list_plans",
+            "record_id": ""
+          }
+        ],
+        "unsupported_actions": []
+      }
+    }
+  ],
+  "policy_refs": [],
+  "ui_action": null,
+  "latency_ms": 1384,
+  "error_code": null,
+  "resolution_summary": null,
+  "query_plan": [
+    {
+      "tool": "list_plans",
+      "record_id": ""
+    }
+  ],
+  "unsupported_actions": []
+}

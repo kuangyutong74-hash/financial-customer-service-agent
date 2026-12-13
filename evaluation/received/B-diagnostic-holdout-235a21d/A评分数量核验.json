@@ -1,0 +1,18 @@
+{
+  "archive_sha256": "65fddb79676c4e9460cbba5a2fa3745fed752025c5779b983df60cc69433e71a",
+  "review_recount": {
+    "诊断15例评分.jsonl": {
+      "total": 15,
+      "passed": 14,
+      "failed": [
+        "BLIND-104"
+      ]
+    },
+    "业务28例回归评分.jsonl": {
+      "total": 28,
+      "passed": 28,
+      "failed": []
+    }
+  },
+  "holdout": "仅B汇总：530b5e7为12/15，235a21d为13/15；原题、逐条评分和轨迹由B另存，未在本包独立核验。"
+}

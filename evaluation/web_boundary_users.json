@@ -1,0 +1,10 @@
+{
+  "reference_date": "2026-12-13",
+  "users": [
+    {"user_id":"U101","membership_id":"M101","display_name":"额度测试·已用1次","plan_id":"standard","fee_fen":2900,"auto_renew":0,"period_start":"2026-12-01T00:00:00+08:00","period_end":"2027-01-01T00:00:00+08:00","reports_used":1},
+    {"user_id":"U102","membership_id":"M102","display_name":"额度测试·已耗尽","plan_id":"standard","fee_fen":2900,"auto_renew":0,"period_start":"2026-12-01T00:00:00+08:00","period_end":"2027-01-01T00:00:00+08:00","reports_used":3},
+    {"user_id":"U103","membership_id":"M103","display_name":"周期测试·会员已到期","plan_id":"premium","fee_fen":5900,"auto_renew":0,"period_start":"2026-11-01T00:00:00+08:00","period_end":"2026-12-01T00:00:00+08:00","reports_used":7},
+    {"user_id":"U104","membership_id":"M104","display_name":"周期测试·未来预置用量","plan_id":"premium","fee_fen":5900,"auto_renew":0,"period_start":"2027-01-01T00:00:00+08:00","period_end":"2027-02-01T00:00:00+08:00","reports_used":4},
+    {"user_id":"U105","membership_id":"M105","display_name":"权益测试·免费基础版","plan_id":"basic","fee_fen":0,"auto_renew":0,"period_start":"2026-12-01T00:00:00+08:00","period_end":"2027-01-01T00:00:00+08:00","reports_used":0}
+  ]
+}

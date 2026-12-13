@@ -6,6 +6,7 @@ from app.agent import CustomerServiceAgent
 from app.db import PROJECT_ROOT, get_connection, initialize_database
 from app.load_fixture import load_fixture
 from app.membership import query_entitlements
+from app.add_demo_users import add_demo_users
 
 
 DEFAULT_WEB_DB = PROJECT_ROOT / "runtime" / "web.db"
@@ -27,6 +28,7 @@ def ensure_web_database():
             finally:
                 connection.close()
     initialize_database(DEFAULT_WEB_DB, seed=False)
+    add_demo_users(DEFAULT_WEB_DB)
     return DEFAULT_WEB_DB
 
 

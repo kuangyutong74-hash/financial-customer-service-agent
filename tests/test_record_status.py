@@ -16,7 +16,8 @@ class RecordStatusTests(unittest.TestCase):
                 with self.subTest(tool=tool):
                     call = {'request': {'tool': tool}, 'result': {'ok': True, 'data': {field: identifier, 'status': 'processing'}}}
                     result = agent._finish(create_session('U001'), '模型占位回复', [call], set(), [], time.perf_counter())
-                    self.assertIn('processing', result['reply'])
+                    self.assertNotIn('processing', result['reply'])
+                    self.assertEqual('processing', call['result']['data']['status'])
                     self.assertIn('处理中', result['reply'])
                     if tool == 'get_ticket':
                         self.assertIn('工单', result['reply'])

@@ -1,0 +1,86 @@
+{
+  "trace_id": "d877cb07-2ded-4dd7-8325-d60fb50a78c5",
+  "prompt_version": "customer-service-v8-query-coverage-mixed-intents",
+  "session_id": "S001",
+  "actor_id": "U1031",
+  "messages": [
+    {
+      "role": "user",
+      "content": "先告诉我续费开没开。"
+    },
+    {
+      "role": "assistant",
+      "content": "会员 M1031：自动续费开启，费用 29 元/周期。"
+    }
+  ],
+  "tool_calls": [
+    {
+      "request": {
+        "request_id": "e0af18f1-382e-414a-a000-f898dc1e95ff",
+        "session_id": "S001",
+        "actor_id": "U1031",
+        "tool": "get_membership",
+        "arguments": {},
+        "confirmation_id": null,
+        "idempotency_key": null
+      },
+      "result": {
+        "request_id": "e0af18f1-382e-414a-a000-f898dc1e95ff",
+        "ok": true,
+        "code": "OK",
+        "message": "查询成功",
+        "data": {
+          "membership_id": "M1031",
+          "auto_renew": true,
+          "fee_fen": 2900,
+          "updated_at": "2026-12-01T00:00:00+08:00"
+        },
+        "event_id": null
+      },
+      "latency_ms": 4
+    }
+  ],
+  "model_calls": [
+    {
+      "stage": "service_decision",
+      "requested_model": "deepseek-v4-flash",
+      "returned_model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 1195,
+        "completion_tokens": 132,
+        "total_tokens": 1327,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        },
+        "prompt_cache_hit_tokens": 1024,
+        "prompt_cache_miss_tokens": 171
+      },
+      "response_id": "605cf859-1575-464c-9418-c6a012f69269",
+      "decision": {
+        "action": "query",
+        "explicit_request": false,
+        "charge_id": "",
+        "reason": "",
+        "query_tasks": [
+          {
+            "tool": "get_membership",
+            "record_id": ""
+          }
+        ],
+        "unsupported_actions": []
+      }
+    }
+  ],
+  "policy_refs": [],
+  "ui_action": null,
+  "latency_ms": 1519,
+  "error_code": null,
+  "resolution_summary": null,
+  "query_plan": [
+    {
+      "tool": "get_membership",
+      "record_id": ""
+    }
+  ],
+  "unsupported_actions": []
+}

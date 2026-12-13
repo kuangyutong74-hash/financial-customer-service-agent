@@ -1,0 +1,25 @@
+{
+  "base_commit": "ab79fe2b357aa0450f17cd005897a5f7b62be99b",
+  "tracked_worktree_changes": [
+    "app/agent.py",
+    "app/query_guards.py",
+    "app/service_replies.py",
+    "evaluation/package_reply_fix_final.py",
+    "tests/test_reply_composition.py",
+    "查询覆盖优化实验.md"
+  ],
+  "source_identity": "以两组manifest中的源码SHA256及包内源码为准；存在工作区改动时base_commit不代表本次全部源码",
+  "offline_tests": 155,
+  "runs": {
+    "60例反馈后复测": {
+      "auto_passed": 60,
+      "source_manifest": "runtime\\generalization60-v13-feedback\\manifest.json"
+    },
+    "28例业务回归": {
+      "auto_passed": 28,
+      "source_manifest": "runtime\\evaluations\\efc9f697-9036-44de-8d3b-b5ed9bbe6454\\manifest.json"
+    }
+  },
+  "combined_review": "仅重点AI复核；完整人工评分仍待B确认",
+  "label": "60例反馈后的改进复测；非新的独立盲测"
+}

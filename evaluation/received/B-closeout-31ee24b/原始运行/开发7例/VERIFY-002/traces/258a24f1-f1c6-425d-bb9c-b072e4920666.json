@@ -1,0 +1,88 @@
+{
+  "trace_id": "258a24f1-f1c6-425d-bb9c-b072e4920666",
+  "prompt_version": "customer-service-v10-query-boundaries-recovery",
+  "session_id": "VERIFY-S1",
+  "actor_id": "U1041",
+  "messages": [
+    {
+      "role": "user",
+      "content": "工单 T1041 现在处理到哪了，最初核查什么？"
+    },
+    {
+      "role": "assistant",
+      "content": "当前会话账户工单查询结果：T1041，状态 processing（工单处理中，尚未确认问题已解决）。\n核查主题：核查会员扣费。\n创建时间：2026-12-05T12:00:00+08:00。"
+    }
+  ],
+  "tool_calls": [
+    {
+      "request": {
+        "request_id": "3282bd9a-188e-40ce-89ec-16b8c88150cd",
+        "session_id": "VERIFY-S1",
+        "actor_id": "U1041",
+        "tool": "get_ticket",
+        "arguments": {
+          "ticket_id": "T1041"
+        },
+        "confirmation_id": null,
+        "idempotency_key": null
+      },
+      "result": {
+        "request_id": "3282bd9a-188e-40ce-89ec-16b8c88150cd",
+        "ok": true,
+        "code": "OK",
+        "message": "查询成功",
+        "data": {
+          "ticket_id": "T1041",
+          "status": "processing",
+          "summary": "核查会员扣费",
+          "created_at": "2026-12-05T12:00:00+08:00"
+        },
+        "event_id": null
+      },
+      "latency_ms": 2
+    }
+  ],
+  "model_calls": [
+    {
+      "stage": "service_decision",
+      "requested_model": "deepseek-v4-flash",
+      "returned_model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 1461,
+        "completion_tokens": 135,
+        "total_tokens": 1596,
+        "prompt_tokens_details": {
+          "cached_tokens": 1280
+        },
+        "prompt_cache_hit_tokens": 1280,
+        "prompt_cache_miss_tokens": 181
+      },
+      "response_id": "3229a4a7-ebad-4dc2-bd88-c1f6e3aceae8",
+      "decision": {
+        "action": "query",
+        "explicit_request": false,
+        "charge_id": "",
+        "reason": "",
+        "query_tasks": [
+          {
+            "tool": "get_ticket",
+            "record_id": "T1041"
+          }
+        ],
+        "unsupported_actions": []
+      }
+    }
+  ],
+  "policy_refs": [],
+  "ui_action": null,
+  "latency_ms": 1668,
+  "error_code": null,
+  "resolution_summary": null,
+  "query_plan": [
+    {
+      "tool": "get_ticket",
+      "record_id": "T1041"
+    }
+  ],
+  "unsupported_actions": []
+}

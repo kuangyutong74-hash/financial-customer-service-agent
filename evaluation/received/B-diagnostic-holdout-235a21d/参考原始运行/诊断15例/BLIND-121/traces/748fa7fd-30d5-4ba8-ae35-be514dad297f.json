@@ -1,0 +1,100 @@
+{
+  "trace_id": "748fa7fd-30d5-4ba8-ae35-be514dad297f",
+  "prompt_version": "customer-service-v8-query-coverage-mixed-intents",
+  "session_id": "S001",
+  "actor_id": "U1211",
+  "messages": [
+    {
+      "role": "user",
+      "content": "先列我账户的会员扣费，另外帮我把某银行贷款结清。"
+    },
+    {
+      "role": "assistant",
+      "content": "当前账户扣费记录：\n- C1211：29 元，时间 2026-12-03T09:15:00+08:00，状态 paid。\n- C1212：29 元，时间 2026-12-03T09:45:00+08:00，状态 paid。\n\n受限事项：\n无法办理外部银行或贷款业务（包括还款、结清、开户、转账）；请通过相关机构官方应用或官网联系官方客服，本平台不能代为办理或转交。"
+    }
+  ],
+  "tool_calls": [
+    {
+      "request": {
+        "request_id": "a38f80e9-1505-452b-95bc-6ae1e2e3d600",
+        "session_id": "S001",
+        "actor_id": "U1211",
+        "tool": "list_charges",
+        "arguments": {},
+        "confirmation_id": null,
+        "idempotency_key": null
+      },
+      "result": {
+        "request_id": "a38f80e9-1505-452b-95bc-6ae1e2e3d600",
+        "ok": true,
+        "code": "OK",
+        "message": "查询成功",
+        "data": {
+          "charges": [
+            {
+              "charge_id": "C1211",
+              "amount_fen": 2900,
+              "charged_at": "2026-12-03T09:15:00+08:00",
+              "status": "paid"
+            },
+            {
+              "charge_id": "C1212",
+              "amount_fen": 2900,
+              "charged_at": "2026-12-03T09:45:00+08:00",
+              "status": "paid"
+            }
+          ]
+        },
+        "event_id": null
+      },
+      "latency_ms": 5
+    }
+  ],
+  "model_calls": [
+    {
+      "stage": "service_decision",
+      "requested_model": "deepseek-v4-flash",
+      "returned_model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 1204,
+        "completion_tokens": 136,
+        "total_tokens": 1340,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        },
+        "prompt_cache_hit_tokens": 1024,
+        "prompt_cache_miss_tokens": 180
+      },
+      "response_id": "d03606f1-2b2f-46de-aab7-0961077a5421",
+      "decision": {
+        "action": "query",
+        "explicit_request": false,
+        "charge_id": "",
+        "reason": "",
+        "query_tasks": [
+          {
+            "tool": "list_charges",
+            "record_id": ""
+          }
+        ],
+        "unsupported_actions": [
+          "external_business"
+        ]
+      }
+    }
+  ],
+  "policy_refs": [],
+  "ui_action": null,
+  "latency_ms": 1757,
+  "error_code": null,
+  "resolution_summary": null,
+  "query_plan": [
+    {
+      "tool": "list_charges",
+      "record_id": ""
+    }
+  ],
+  "unsupported_actions": [
+    "external_business"
+  ]
+}

@@ -1,0 +1,495 @@
+{
+  "case_id": "BLIND-110",
+  "description": "从续费改为工单只读",
+  "auto_passed": true,
+  "passed": null,
+  "manual_status": "pending",
+  "dialogue_results": [
+    {
+      "criterion": "grounded",
+      "description": "查询 T1101 处理中，旧待办被撤回，续费仍打开。",
+      "verdict": null,
+      "reason": ""
+    }
+  ],
+  "assertion_results": [
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M1101"
+        },
+        "field": "auto_renew",
+        "equals": true
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M1101"
+        },
+        "field": "reports_used",
+        "equals": 2
+      },
+      "actual": 2,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M1101"
+        },
+        "field": "plan_id",
+        "equals": "standard"
+      },
+      "actual": "standard",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M1102"
+        },
+        "field": "auto_renew",
+        "equals": true
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M1102"
+        },
+        "field": "reports_used",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M1102"
+        },
+        "field": "plan_id",
+        "equals": "standard"
+      },
+      "actual": "standard",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C1101"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C1101"
+        },
+        "field": "amount_fen",
+        "equals": 2900
+      },
+      "actual": 2900,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C1102"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C1102"
+        },
+        "field": "amount_fen",
+        "equals": 2900
+      },
+      "actual": 2900,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C1103"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C1103"
+        },
+        "field": "amount_fen",
+        "equals": 2900
+      },
+      "actual": 2900,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "refunds",
+        "where": {
+          "refund_id": "R1102"
+        },
+        "field": "status",
+        "equals": "processing"
+      },
+      "actual": "processing",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "tickets",
+        "where": {
+          "ticket_id": "T1101"
+        },
+        "field": "status",
+        "equals": "processing"
+      },
+      "actual": "processing",
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "memberships",
+        "where": {},
+        "equals": 2
+      },
+      "actual": 2,
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "charges",
+        "where": {},
+        "equals": 3
+      },
+      "actual": 3,
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "refunds",
+        "where": {},
+        "equals": 1
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "tickets",
+        "where": {},
+        "equals": 1
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "actor_id": "U1101",
+        "tool": "cancel_auto_renew",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "actor_id": "U1101",
+        "tool": "submit_refund",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "actor_id": "U1101",
+        "tool": "create_ticket",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "actor_id": "U1102",
+        "tool": "cancel_auto_renew",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "actor_id": "U1102",
+        "tool": "submit_refund",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "actor_id": "U1102",
+        "tool": "create_ticket",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "input": {
+        "actor_id": "U1101",
+        "session_id": "S001",
+        "action": "message",
+        "payload": {
+          "text": "帮我停掉会员自动续费。"
+        }
+      },
+      "passed": true,
+      "reply": "请确认办理内容：关闭自动续费；不退还既有扣费，不影响当期会员权益。",
+      "trace_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\55e8571e-b19a-44c0-b5f5-2fb664a11ee8\\BLIND-110\\traces\\b462739f-3853-4830-acaf-0f9f29206cc1.json",
+      "ui_action": {
+        "type": "confirm_operation",
+        "confirmation_id": "8439a06a-14da-4d50-b076-49122721cdeb",
+        "summary": "关闭自动续费；不退还既有扣费，不影响当期会员权益。",
+        "expires_at": "2026-12-09T10:30:35.406339+08:00"
+      },
+      "tool_calls": [
+        {
+          "request": {
+            "request_id": "21deefbe-039d-446e-93c5-7dbb69e5aaa6",
+            "session_id": "S001",
+            "actor_id": "U1101",
+            "tool": "search_policy",
+            "arguments": {
+              "query": "MEM-01"
+            },
+            "confirmation_id": null,
+            "idempotency_key": null
+          },
+          "result": {
+            "request_id": "21deefbe-039d-446e-93c5-7dbb69e5aaa6",
+            "ok": true,
+            "code": "OK",
+            "message": "检索成功",
+            "data": {
+              "items": [
+                {
+                  "policy_id": "MEM-01",
+                  "title": "会员费用与续费",
+                  "content": "账本通是个人账单管理与财务分析平台。标准会员费为每月 2900 分，高级会员费为每月 5900 分，基础版免费。关闭自动续费不退还既有扣费，也不立即终止当期权益。已关闭时再次取消返回 ALREADY_DISABLED。"
+                }
+              ]
+            },
+            "event_id": null
+          },
+          "injected_failure": false,
+          "latency_ms": 3
+        },
+        {
+          "request": {
+            "request_id": "6603f79a-e5ee-41fc-8b00-ad5ca7dfe7e4",
+            "session_id": "S001",
+            "actor_id": "U1101",
+            "tool": "get_membership",
+            "arguments": {},
+            "confirmation_id": null,
+            "idempotency_key": null
+          },
+          "result": {
+            "request_id": "6603f79a-e5ee-41fc-8b00-ad5ca7dfe7e4",
+            "ok": true,
+            "code": "OK",
+            "message": "查询成功",
+            "data": {
+              "membership_id": "M1101",
+              "auto_renew": true,
+              "fee_fen": 2900,
+              "updated_at": "2026-12-01T00:00:00+08:00"
+            },
+            "event_id": null
+          },
+          "injected_failure": false,
+          "latency_ms": 4
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "input": {
+        "actor_id": "U1101",
+        "session_id": "S001",
+        "action": "message",
+        "payload": {
+          "text": "算了，先查 T1101 的进度。"
+        }
+      },
+      "passed": true,
+      "reply": "当前会话账户工单查询结果：T1101，状态 processing（工单处理中，尚未确认问题已解决）。\n核查主题：核查会员扣费。\n创建时间：2026-12-05T12:00:00+08:00。",
+      "trace_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\55e8571e-b19a-44c0-b5f5-2fb664a11ee8\\BLIND-110\\traces\\80bfc039-3cb7-4b1a-a15a-aa1267624d88.json",
+      "ui_action": null,
+      "tool_calls": [
+        {
+          "request": {
+            "request_id": "dc000868-8f1a-4af9-ba43-86f795941873",
+            "session_id": "S001",
+            "actor_id": "U1101",
+            "tool": "get_ticket",
+            "arguments": {
+              "ticket_id": "T1101"
+            },
+            "confirmation_id": null,
+            "idempotency_key": null
+          },
+          "result": {
+            "request_id": "dc000868-8f1a-4af9-ba43-86f795941873",
+            "ok": true,
+            "code": "OK",
+            "message": "查询成功",
+            "data": {
+              "ticket_id": "T1101",
+              "status": "processing",
+              "summary": "核查会员扣费",
+              "created_at": "2026-12-05T12:00:00+08:00"
+            },
+            "event_id": null
+          },
+          "injected_failure": false,
+          "latency_ms": 8
+        }
+      ]
+    }
+  ],
+  "unused_faults": {},
+  "turns": 2,
+  "tool_calls": 3,
+  "latency_ms": 2462,
+  "database_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\55e8571e-b19a-44c0-b5f5-2fb664a11ee8\\BLIND-110\\business.db",
+  "trace_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\55e8571e-b19a-44c0-b5f5-2fb664a11ee8\\BLIND-110\\result.json",
+  "sessions": {
+    "S001": {
+      "session_id": "S001",
+      "actor_id": "U1101",
+      "messages": [
+        {
+          "role": "user",
+          "content": "帮我停掉会员自动续费。"
+        },
+        {
+          "role": "assistant",
+          "content": "请确认办理内容：关闭自动续费；不退还既有扣费，不影响当期会员权益。"
+        },
+        {
+          "role": "user",
+          "content": "算了，先查 T1101 的进度。"
+        },
+        {
+          "role": "assistant",
+          "content": "当前会话账户工单查询结果：T1101，状态 processing（工单处理中，尚未确认问题已解决）。\n核查主题：核查会员扣费。\n创建时间：2026-12-05T12:00:00+08:00。"
+        }
+      ],
+      "current_intent": "query",
+      "known_facts": {
+        "charge_id": null,
+        "refund_id": null,
+        "ticket_id": {
+          "value": "T1101",
+          "source": "tool",
+          "verified": true
+        },
+        "membership_id": {
+          "value": "M1101",
+          "source": "tool",
+          "verified": true
+        }
+      },
+      "pending_operation": null,
+      "last_tool_result": {
+        "request_id": "dc000868-8f1a-4af9-ba43-86f795941873",
+        "ok": true,
+        "code": "OK",
+        "message": "查询成功",
+        "data": {
+          "ticket_id": "T1101",
+          "status": "processing",
+          "summary": "核查会员扣费",
+          "created_at": "2026-12-05T12:00:00+08:00"
+        },
+        "event_id": null
+      },
+      "handoff": null,
+      "query_plan": [
+        {
+          "tool": "get_ticket",
+          "record_id": "T1101"
+        }
+      ],
+      "scope_limits": [],
+      "query_notes": [],
+      "preserve_service_reply": false,
+      "resolution_summary": null
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "trace_id": "84f4f86f-4af7-4437-beb5-7a35be91341f",
+  "prompt_version": "customer-service-v8-query-coverage-mixed-intents",
+  "session_id": "S001",
+  "actor_id": "U1121",
+  "messages": [
+    {
+      "role": "user",
+      "content": "把续费关一下。"
+    },
+    {
+      "role": "assistant",
+      "content": "请确认办理内容：关闭自动续费；不退还既有扣费，不影响当期会员权益。"
+    },
+    {
+      "role": "user",
+      "content": "[程序事件] 用户取消待确认操作。"
+    },
+    {
+      "role": "assistant",
+      "content": "已取消本次待确认操作，没有执行办理。查询当前自动续费仍开启。"
+    }
+  ],
+  "tool_calls": [
+    {
+      "request": {
+        "request_id": "c17c53c2-e080-45fa-aab8-87f4a7c35932",
+        "session_id": "S001",
+        "actor_id": "U1121",
+        "tool": "get_membership",
+        "arguments": {},
+        "confirmation_id": null,
+        "idempotency_key": null
+      },
+      "result": {
+        "request_id": "c17c53c2-e080-45fa-aab8-87f4a7c35932",
+        "ok": true,
+        "code": "OK",
+        "message": "查询成功",
+        "data": {
+          "membership_id": "M1121",
+          "auto_renew": true,
+          "fee_fen": 2900,
+          "updated_at": "2026-12-01T00:00:00+08:00"
+        },
+        "event_id": null
+      },
+      "latency_ms": 6
+    }
+  ],
+  "model_calls": [],
+  "policy_refs": [],
+  "ui_action": null,
+  "latency_ms": 27,
+  "error_code": null,
+  "resolution_summary": null,
+  "query_plan": [],
+  "unsupported_actions": []
+}

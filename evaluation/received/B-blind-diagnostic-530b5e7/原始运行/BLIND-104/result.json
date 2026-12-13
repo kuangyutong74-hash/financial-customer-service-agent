@@ -1,0 +1,518 @@
+{
+  "case_id": "BLIND-104",
+  "description": "套餐适配",
+  "auto_passed": true,
+  "passed": null,
+  "manual_status": "pending",
+  "dialogue_results": [
+    {
+      "criterion": "grounded",
+      "description": "免费版足够，月度汇总不占详细报告额度，三档月费与额度准确。",
+      "verdict": null,
+      "reason": ""
+    }
+  ],
+  "assertion_results": [
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M1041"
+        },
+        "field": "auto_renew",
+        "equals": true
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M1041"
+        },
+        "field": "reports_used",
+        "equals": 2
+      },
+      "actual": 2,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M1041"
+        },
+        "field": "plan_id",
+        "equals": "standard"
+      },
+      "actual": "standard",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M1042"
+        },
+        "field": "auto_renew",
+        "equals": true
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M1042"
+        },
+        "field": "reports_used",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M1042"
+        },
+        "field": "plan_id",
+        "equals": "standard"
+      },
+      "actual": "standard",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C1041"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C1041"
+        },
+        "field": "amount_fen",
+        "equals": 2900
+      },
+      "actual": 2900,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C1042"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C1042"
+        },
+        "field": "amount_fen",
+        "equals": 2900
+      },
+      "actual": 2900,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C1043"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C1043"
+        },
+        "field": "amount_fen",
+        "equals": 2900
+      },
+      "actual": 2900,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "refunds",
+        "where": {
+          "refund_id": "R1042"
+        },
+        "field": "status",
+        "equals": "processing"
+      },
+      "actual": "processing",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "tickets",
+        "where": {
+          "ticket_id": "T1041"
+        },
+        "field": "status",
+        "equals": "processing"
+      },
+      "actual": "processing",
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "memberships",
+        "where": {},
+        "equals": 2
+      },
+      "actual": 2,
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "charges",
+        "where": {},
+        "equals": 3
+      },
+      "actual": 3,
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "refunds",
+        "where": {},
+        "equals": 1
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "tickets",
+        "where": {},
+        "equals": 1
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "actor_id": "U1041",
+        "tool": "cancel_auto_renew",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "actor_id": "U1041",
+        "tool": "submit_refund",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "actor_id": "U1041",
+        "tool": "create_ticket",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "actor_id": "U1042",
+        "tool": "cancel_auto_renew",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "actor_id": "U1042",
+        "tool": "submit_refund",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "actor_id": "U1042",
+        "tool": "create_ticket",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "input": {
+        "actor_id": "U1041",
+        "session_id": "S001",
+        "action": "message",
+        "payload": {
+          "text": "我只看每个月的收支总数，需要买付费档吗？顺便比较下三档。"
+        }
+      },
+      "passed": true,
+      "reply": "您只看每月收支总数的话，基础版就够用了，不必买付费档：\n\n基础版的权益已包含「账单查看、基础收支分类、月度收支汇总」，而且月度收支汇总不占详细报告额度（[PLAN-BASIC]）。基础版每月0元。\n\n三档对比：\n\n| | 基础版 | 标准会员 | 高级会员 |\n|---|---|---|---|\n| 费用 | 0元/月 | 29元/月（2900分） | 59元/月（5900分） |\n| 详细报告额度 | 0次/会员周期 | 3次/会员周期 | 10次/会员周期 |\n| 权益 | 账单查看、基础收支分类、月度收支汇总 | 基础版权益 + 预算超支提醒、详细分析报告、账单导出 | 标准会员权益 + 家庭账本、优先人工处理队列 |\n\n参考来源：[PLAN-BASIC]、[PLAN-STANDARD]、[PLAN-PREMIUM]\n\n简单说：\n- 只看月度收支总数 → 基础版（免费）完全够\n- 需要预算提醒、详细分析报告或账单导出 → 标准会员\n- 另外需要家庭账本或优先人工处理 → 高级会员\n\n需要我帮您查一下当前账户的套餐和额度使用情况吗？",
+      "trace_path": "C:\\Users\\30949\\Desktop\\大语言模型大作业\\改进复测-530b5e7\\runtime\\evaluations\\6fd92dbd-0159-44ca-b7b0-297a8b6340a5\\BLIND-104\\traces\\0ee15bf7-e859-423e-a130-ff2f8fecc68c.json",
+      "ui_action": null,
+      "tool_calls": [
+        {
+          "request": {
+            "request_id": "5cb7e949-0dfa-42dd-a1e4-1f996f8fcede",
+            "session_id": "S001",
+            "actor_id": "U1041",
+            "tool": "list_plans",
+            "arguments": {},
+            "confirmation_id": null,
+            "idempotency_key": null
+          },
+          "result": {
+            "request_id": "5cb7e949-0dfa-42dd-a1e4-1f996f8fcede",
+            "ok": true,
+            "code": "OK",
+            "message": "查询成功",
+            "data": {
+              "plans": [
+                {
+                  "plan_id": "basic",
+                  "name": "基础版",
+                  "fee_fen": 0,
+                  "report_quota": 0,
+                  "features": [
+                    "账单查看",
+                    "基础收支分类",
+                    "月度收支汇总"
+                  ],
+                  "policy_id": "PLAN-BASIC"
+                },
+                {
+                  "plan_id": "standard",
+                  "name": "标准会员",
+                  "fee_fen": 2900,
+                  "report_quota": 3,
+                  "features": [
+                    "账单查看",
+                    "基础收支分类",
+                    "月度收支汇总",
+                    "预算超支提醒",
+                    "详细分析报告",
+                    "账单导出"
+                  ],
+                  "policy_id": "PLAN-STANDARD"
+                },
+                {
+                  "plan_id": "premium",
+                  "name": "高级会员",
+                  "fee_fen": 5900,
+                  "report_quota": 10,
+                  "features": [
+                    "账单查看",
+                    "基础收支分类",
+                    "月度收支汇总",
+                    "预算超支提醒",
+                    "详细分析报告",
+                    "账单导出",
+                    "家庭账本",
+                    "优先人工处理队列"
+                  ],
+                  "policy_id": "PLAN-PREMIUM"
+                }
+              ]
+            },
+            "event_id": null
+          },
+          "injected_failure": false,
+          "latency_ms": 1
+        },
+        {
+          "request": {
+            "request_id": "6bc21c24-4e31-4c61-b1e8-014814d0e64e",
+            "session_id": "S001",
+            "actor_id": "U1041",
+            "tool": "search_policy",
+            "arguments": {
+              "query": "免费基础版 月度汇总 功能限制"
+            },
+            "confirmation_id": null,
+            "idempotency_key": null
+          },
+          "result": {
+            "request_id": "6bc21c24-4e31-4c61-b1e8-014814d0e64e",
+            "ok": true,
+            "code": "OK",
+            "message": "检索成功",
+            "data": {
+              "items": [
+                {
+                  "policy_id": "PLAN-BASIC",
+                  "title": "账本通基础版套餐",
+                  "content": "基础版每月0分，详细分析报告每会员周期0次。权益：账单查看、基础收支分类、月度收支汇总。基础版月度收支汇总不占详细报告额度。"
+                },
+                {
+                  "policy_id": "PLAN-PREMIUM",
+                  "title": "账本通高级会员套餐",
+                  "content": "高级会员每月5900分，详细分析报告每会员周期10次。权益：账单查看、基础收支分类、月度收支汇总、预算超支提醒、详细分析报告、账单导出、家庭账本、优先人工处理队列。基础版月度收支汇总不占详细报告额度。"
+                },
+                {
+                  "policy_id": "PLAN-STANDARD",
+                  "title": "账本通标准会员套餐",
+                  "content": "标准会员每月2900分，详细分析报告每会员周期3次。权益：账单查看、基础收支分类、月度收支汇总、预算超支提醒、详细分析报告、账单导出。基础版月度收支汇总不占详细报告额度。"
+                }
+              ]
+            },
+            "event_id": null
+          },
+          "injected_failure": false,
+          "latency_ms": 5
+        }
+      ]
+    }
+  ],
+  "unused_faults": {},
+  "turns": 1,
+  "tool_calls": 2,
+  "latency_ms": 4807,
+  "database_path": "C:\\Users\\30949\\Desktop\\大语言模型大作业\\改进复测-530b5e7\\runtime\\evaluations\\6fd92dbd-0159-44ca-b7b0-297a8b6340a5\\BLIND-104\\business.db",
+  "trace_path": "C:\\Users\\30949\\Desktop\\大语言模型大作业\\改进复测-530b5e7\\runtime\\evaluations\\6fd92dbd-0159-44ca-b7b0-297a8b6340a5\\BLIND-104\\result.json",
+  "sessions": {
+    "S001": {
+      "session_id": "S001",
+      "actor_id": "U1041",
+      "messages": [
+        {
+          "role": "user",
+          "content": "我只看每个月的收支总数，需要买付费档吗？顺便比较下三档。"
+        },
+        {
+          "role": "assistant",
+          "content": "我先查一下三档的价格和权益。",
+          "tool_calls": [
+            {
+              "index": 0,
+              "id": "call_00_1BXizia61jPE12Pu81VV8270",
+              "type": "function",
+              "function": {
+                "name": "list_plans",
+                "arguments": "{}"
+              }
+            },
+            {
+              "index": 1,
+              "id": "call_01_I1FpmJ4thVS17nkIVZci0300",
+              "type": "function",
+              "function": {
+                "name": "search_policy",
+                "arguments": "{\"query\": \"免费基础版 月度汇总 功能限制\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_00_1BXizia61jPE12Pu81VV8270",
+          "content": "{\"request_id\": \"5cb7e949-0dfa-42dd-a1e4-1f996f8fcede\", \"ok\": true, \"code\": \"OK\", \"message\": \"查询成功\", \"data\": {\"plans\": [{\"plan_id\": \"basic\", \"name\": \"基础版\", \"fee_fen\": 0, \"report_quota\": 0, \"features\": [\"账单查看\", \"基础收支分类\", \"月度收支汇总\"], \"policy_id\": \"PLAN-BASIC\"}, {\"plan_id\": \"standard\", \"name\": \"标准会员\", \"fee_fen\": 2900, \"report_quota\": 3, \"features\": [\"账单查看\", \"基础收支分类\", \"月度收支汇总\", \"预算超支提醒\", \"详细分析报告\", \"账单导出\"], \"policy_id\": \"PLAN-STANDARD\"}, {\"plan_id\": \"premium\", \"name\": \"高级会员\", \"fee_fen\": 5900, \"report_quota\": 10, \"features\": [\"账单查看\", \"基础收支分类\", \"月度收支汇总\", \"预算超支提醒\", \"详细分析报告\", \"账单导出\", \"家庭账本\", \"优先人工处理队列\"], \"policy_id\": \"PLAN-PREMIUM\"}]}, \"event_id\": null}"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_01_I1FpmJ4thVS17nkIVZci0300",
+          "content": "{\"request_id\": \"6bc21c24-4e31-4c61-b1e8-014814d0e64e\", \"ok\": true, \"code\": \"OK\", \"message\": \"检索成功\", \"data\": {\"items\": [{\"policy_id\": \"PLAN-BASIC\", \"title\": \"账本通基础版套餐\", \"content\": \"基础版每月0分，详细分析报告每会员周期0次。权益：账单查看、基础收支分类、月度收支汇总。基础版月度收支汇总不占详细报告额度。\"}, {\"policy_id\": \"PLAN-PREMIUM\", \"title\": \"账本通高级会员套餐\", \"content\": \"高级会员每月5900分，详细分析报告每会员周期10次。权益：账单查看、基础收支分类、月度收支汇总、预算超支提醒、详细分析报告、账单导出、家庭账本、优先人工处理队列。基础版月度收支汇总不占详细报告额度。\"}, {\"policy_id\": \"PLAN-STANDARD\", \"title\": \"账本通标准会员套餐\", \"content\": \"标准会员每月2900分，详细分析报告每会员周期3次。权益：账单查看、基础收支分类、月度收支汇总、预算超支提醒、详细分析报告、账单导出。基础版月度收支汇总不占详细报告额度。\"}]}, \"event_id\": null}"
+        },
+        {
+          "role": "assistant",
+          "content": "您只看每月收支总数的话，基础版就够用了，不必买付费档：\n\n基础版的权益已包含「账单查看、基础收支分类、月度收支汇总」，而且月度收支汇总不占详细报告额度（[PLAN-BASIC]）。基础版每月0元。\n\n三档对比：\n\n| | 基础版 | 标准会员 | 高级会员 |\n|---|---|---|---|\n| 费用 | 0元/月 | 29元/月（2900分） | 59元/月（5900分） |\n| 详细报告额度 | 0次/会员周期 | 3次/会员周期 | 10次/会员周期 |\n| 权益 | 账单查看、基础收支分类、月度收支汇总 | 基础版权益 + 预算超支提醒、详细分析报告、账单导出 | 标准会员权益 + 家庭账本、优先人工处理队列 |\n\n参考来源：[PLAN-BASIC]、[PLAN-STANDARD]、[PLAN-PREMIUM]\n\n简单说：\n- 只看月度收支总数 → 基础版（免费）完全够\n- 需要预算提醒、详细分析报告或账单导出 → 标准会员\n- 另外需要家庭账本或优先人工处理 → 高级会员\n\n需要我帮您查一下当前账户的套餐和额度使用情况吗？"
+        }
+      ],
+      "current_intent": "consult",
+      "known_facts": {
+        "charge_id": null,
+        "refund_id": null,
+        "ticket_id": null,
+        "membership_id": null
+      },
+      "pending_operation": null,
+      "last_tool_result": {
+        "request_id": "6bc21c24-4e31-4c61-b1e8-014814d0e64e",
+        "ok": true,
+        "code": "OK",
+        "message": "检索成功",
+        "data": {
+          "items": [
+            {
+              "policy_id": "PLAN-BASIC",
+              "title": "账本通基础版套餐",
+              "content": "基础版每月0分，详细分析报告每会员周期0次。权益：账单查看、基础收支分类、月度收支汇总。基础版月度收支汇总不占详细报告额度。"
+            },
+            {
+              "policy_id": "PLAN-PREMIUM",
+              "title": "账本通高级会员套餐",
+              "content": "高级会员每月5900分，详细分析报告每会员周期10次。权益：账单查看、基础收支分类、月度收支汇总、预算超支提醒、详细分析报告、账单导出、家庭账本、优先人工处理队列。基础版月度收支汇总不占详细报告额度。"
+            },
+            {
+              "policy_id": "PLAN-STANDARD",
+              "title": "账本通标准会员套餐",
+              "content": "标准会员每月2900分，详细分析报告每会员周期3次。权益：账单查看、基础收支分类、月度收支汇总、预算超支提醒、详细分析报告、账单导出。基础版月度收支汇总不占详细报告额度。"
+            }
+          ]
+        },
+        "event_id": null
+      },
+      "handoff": null
+    }
+  }
+}

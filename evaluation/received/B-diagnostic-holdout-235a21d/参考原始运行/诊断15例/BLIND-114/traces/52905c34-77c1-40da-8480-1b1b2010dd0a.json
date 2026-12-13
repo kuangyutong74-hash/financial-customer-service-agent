@@ -1,0 +1,94 @@
+{
+  "trace_id": "52905c34-77c1-40da-8480-1b1b2010dd0a",
+  "prompt_version": "customer-service-v8-query-coverage-mixed-intents",
+  "session_id": "S001",
+  "actor_id": "U1141",
+  "messages": [
+    {
+      "role": "user",
+      "content": "T1141 到哪步了？"
+    },
+    {
+      "role": "assistant",
+      "content": "工单：本次工具执行前失败，未取得结果、未办理业务，请稍后重试。\n\n处理说明与交接摘要（仅整理信息，不代表已创建工单或人工已接单）\n无法继续的原因：模型或业务工具暂不可用，无法核实本次处理结果。\n已知信息：\n- 用户描述（未核实）：T1141 到哪步了？\n待办事项：\n- 恢复服务后核验当前业务状态；涉及办理时使用原请求和去重键核验，避免重复提交。\n下一步：可稍后重试；如需平台人工核查，请提出建工单请求。工具不可用时不能保证工单能创建。"
+    }
+  ],
+  "tool_calls": [
+    {
+      "request": {
+        "request_id": "45f90661-7ef5-4bf6-80cf-63d0eb339fac",
+        "session_id": "S001",
+        "actor_id": "U1141",
+        "tool": "get_ticket",
+        "arguments": {
+          "ticket_id": "T1141"
+        },
+        "confirmation_id": null,
+        "idempotency_key": null
+      },
+      "result": {
+        "request_id": "45f90661-7ef5-4bf6-80cf-63d0eb339fac",
+        "ok": false,
+        "code": "TOOL_UNAVAILABLE",
+        "message": "本次工具执行前失败，未取得结果、未办理业务，请稍后重试。",
+        "data": null,
+        "event_id": null
+      },
+      "latency_ms": 0
+    }
+  ],
+  "model_calls": [
+    {
+      "stage": "service_decision",
+      "requested_model": "deepseek-v4-flash",
+      "returned_model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 1196,
+        "completion_tokens": 135,
+        "total_tokens": 1331,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        },
+        "prompt_cache_hit_tokens": 1024,
+        "prompt_cache_miss_tokens": 172
+      },
+      "response_id": "6f93215c-d62e-411c-9b26-9120fb49a5d4",
+      "decision": {
+        "action": "query",
+        "explicit_request": false,
+        "charge_id": "",
+        "reason": "",
+        "query_tasks": [
+          {
+            "tool": "get_ticket",
+            "record_id": "T1141"
+          }
+        ],
+        "unsupported_actions": []
+      }
+    }
+  ],
+  "policy_refs": [],
+  "ui_action": null,
+  "latency_ms": 1238,
+  "error_code": null,
+  "resolution_summary": {
+    "reason": "模型或业务工具暂不可用，无法核实本次处理结果。",
+    "known_facts": [
+      "用户描述（未核实）：T1141 到哪步了？"
+    ],
+    "pending_items": [
+      "恢复服务后核验当前业务状态；涉及办理时使用原请求和去重键核验，避免重复提交。"
+    ],
+    "next_step": "可稍后重试；如需平台人工核查，请提出建工单请求。工具不可用时不能保证工单能创建。",
+    "ticket_id": null,
+    "status": "summary_only"
+  },
+  "query_plan": [
+    {
+      "tool": "get_ticket",
+      "record_id": "T1141"
+    }
+  ],
+  "unsupported_actions": []
+}

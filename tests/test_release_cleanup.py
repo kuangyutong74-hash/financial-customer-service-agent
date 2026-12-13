@@ -45,4 +45,5 @@ class ReleaseCleanupTests(unittest.TestCase):
     def test_missing_identifier_clarification_is_not_duplicated(self):
         client = PlannedClient([{'tool': 'get_ticket', 'record_id': ''}], [])
         result = self.agent(client).respond(self.session, '我的工单查到哪了？')
-        self.assertEqual(result['reply'].count('请提供或确认要查询的工单编号'), 1)
+        self.assertEqual(result['reply'].count('当前账户共有 0 个人工工单'), 1)
+        self.assertTrue(any(c['request']['tool']=='list_tickets' for c in result['tool_calls']))

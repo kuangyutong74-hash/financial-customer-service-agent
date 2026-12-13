@@ -1,0 +1,71 @@
+{
+  "trace_id": "a3db536c-7b34-4fc9-931d-06fb22affd1d",
+  "prompt_version": "customer-service-v10-query-boundaries-recovery",
+  "session_id": "S001",
+  "actor_id": "U001",
+  "messages": [
+    {
+      "role": "user",
+      "content": "我的人工单进度呢？"
+    },
+    {
+      "role": "assistant",
+      "content": "请提供或确认要查询的工单编号，不能猜测目标。\n\n处理说明与交接摘要（仅整理信息，不代表已创建工单或人工已接单）\n无法继续的原因：必要信息不足或多个诉求的办理顺序不明确。\n已知信息：\n- 用户描述（未核实）：我的人工单进度呢？\n待办事项：\n- 请补充本轮回复中询问的必要信息，或明确优先办理事项；无需重复提供已核实信息。\n下一步：补充后继续处理；如仍无法说明，可提出人工核查需求。"
+    }
+  ],
+  "tool_calls": [],
+  "model_calls": [
+    {
+      "stage": "service_decision",
+      "requested_model": "deepseek-v4-flash",
+      "returned_model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 1450,
+        "completion_tokens": 132,
+        "total_tokens": 1582,
+        "prompt_tokens_details": {
+          "cached_tokens": 1280
+        },
+        "prompt_cache_hit_tokens": 1280,
+        "prompt_cache_miss_tokens": 170
+      },
+      "response_id": "7de9a167-f2ff-478d-8d14-a5edb8b3b434",
+      "decision": {
+        "action": "clarify",
+        "explicit_request": false,
+        "charge_id": "",
+        "reason": "",
+        "query_tasks": [
+          {
+            "tool": "get_ticket",
+            "record_id": ""
+          }
+        ],
+        "unsupported_actions": []
+      }
+    }
+  ],
+  "policy_refs": [],
+  "ui_action": null,
+  "latency_ms": 2394,
+  "error_code": null,
+  "resolution_summary": {
+    "reason": "必要信息不足或多个诉求的办理顺序不明确。",
+    "known_facts": [
+      "用户描述（未核实）：我的人工单进度呢？"
+    ],
+    "pending_items": [
+      "请补充本轮回复中询问的必要信息，或明确优先办理事项；无需重复提供已核实信息。"
+    ],
+    "next_step": "补充后继续处理；如仍无法说明，可提出人工核查需求。",
+    "ticket_id": null,
+    "status": "summary_only"
+  },
+  "query_plan": [
+    {
+      "tool": "get_ticket",
+      "record_id": ""
+    }
+  ],
+  "unsupported_actions": []
+}

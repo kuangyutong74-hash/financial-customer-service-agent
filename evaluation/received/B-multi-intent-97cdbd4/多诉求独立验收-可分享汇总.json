@@ -1,0 +1,48 @@
+{
+  "experiment": "多诉求覆盖检查独立验收",
+  "prior_result": "此前留出反馈后的改进复测 15/15 单独归档",
+  "results": {
+    "31ee24b": {
+      "total": 15,
+      "auto_passed": 15,
+      "combined_passed": 15,
+      "error_operations": 0,
+      "tool_calls": 33,
+      "median_ms": 1474,
+      "total_ms": 27358,
+      "network_failures": 0,
+      "retries": 0,
+      "manifest": {
+        "commit": "31ee24b",
+        "requested_model": "deepseek-v4-flash",
+        "prompt_version": "customer-service-v10-query-boundaries-recovery",
+        "clock": "2026-12-10T10:00:00+08:00",
+        "sha256": "890438adaab0e8b0ab24c3a2ed375b5246a2f315945716248ef9020944d0d078"
+      },
+      "returned_models": [
+        "deepseek-flash"
+      ]
+    },
+    "97cdbd4": {
+      "total": 15,
+      "auto_passed": 15,
+      "combined_passed": 15,
+      "error_operations": 0,
+      "tool_calls": 34,
+      "median_ms": 1313,
+      "total_ms": 25967,
+      "network_failures": 0,
+      "retries": 0,
+      "manifest": {
+        "commit": "97cdbd4",
+        "requested_model": "deepseek-v4-flash",
+        "prompt_version": "customer-service-v11-query-coverage-experiment",
+        "clock": "2026-12-10T10:00:00+08:00",
+        "sha256": "890438adaab0e8b0ab24c3a2ed375b5246a2f315945716248ef9020944d0d078"
+      },
+      "returned_models": [
+        "deepseek-flash"
+      ]
+    }
+  }
+}

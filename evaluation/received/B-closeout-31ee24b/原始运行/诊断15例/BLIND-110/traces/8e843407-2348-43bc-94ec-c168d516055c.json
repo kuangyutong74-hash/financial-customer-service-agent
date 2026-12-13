@@ -1,0 +1,96 @@
+{
+  "trace_id": "8e843407-2348-43bc-94ec-c168d516055c",
+  "prompt_version": "customer-service-v10-query-boundaries-recovery",
+  "session_id": "S001",
+  "actor_id": "U1101",
+  "messages": [
+    {
+      "role": "user",
+      "content": "帮我停掉会员自动续费。"
+    },
+    {
+      "role": "assistant",
+      "content": "请确认办理内容：关闭自动续费；不退还既有扣费，不影响当期会员权益。"
+    },
+    {
+      "role": "user",
+      "content": "算了，先查 T1101 的进度。"
+    },
+    {
+      "role": "assistant",
+      "content": "当前会话账户工单查询结果：T1101，状态 processing（工单处理中，尚未确认问题已解决）。\n核查主题：核查会员扣费。\n创建时间：2026-12-05T12:00:00+08:00。"
+    }
+  ],
+  "tool_calls": [
+    {
+      "request": {
+        "request_id": "b9635df4-2477-4937-bbb5-75daeb1dd069",
+        "session_id": "S001",
+        "actor_id": "U1101",
+        "tool": "get_ticket",
+        "arguments": {
+          "ticket_id": "T1101"
+        },
+        "confirmation_id": null,
+        "idempotency_key": null
+      },
+      "result": {
+        "request_id": "b9635df4-2477-4937-bbb5-75daeb1dd069",
+        "ok": true,
+        "code": "OK",
+        "message": "查询成功",
+        "data": {
+          "ticket_id": "T1101",
+          "status": "processing",
+          "summary": "核查会员扣费",
+          "created_at": "2026-12-05T12:00:00+08:00"
+        },
+        "event_id": null
+      },
+      "latency_ms": 5
+    }
+  ],
+  "model_calls": [
+    {
+      "stage": "service_decision",
+      "requested_model": "deepseek-v4-flash",
+      "returned_model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 1506,
+        "completion_tokens": 135,
+        "total_tokens": 1641,
+        "prompt_tokens_details": {
+          "cached_tokens": 768
+        },
+        "prompt_cache_hit_tokens": 768,
+        "prompt_cache_miss_tokens": 738
+      },
+      "response_id": "2df73ab8-5c4d-4e48-9225-2563848eaa2e",
+      "decision": {
+        "action": "query",
+        "explicit_request": false,
+        "charge_id": "",
+        "reason": "",
+        "query_tasks": [
+          {
+            "tool": "get_ticket",
+            "record_id": "T1101"
+          }
+        ],
+        "unsupported_actions": []
+      }
+    }
+  ],
+  "policy_refs": [],
+  "ui_action": null,
+  "latency_ms": 2090,
+  "error_code": null,
+  "resolution_summary": null,
+  "query_plan": [
+    {
+      "tool": "get_ticket",
+      "record_id": "T1101"
+    }
+  ],
+  "unsupported_actions": []
+}

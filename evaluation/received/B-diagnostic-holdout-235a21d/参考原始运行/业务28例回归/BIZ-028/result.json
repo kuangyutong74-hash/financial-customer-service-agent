@@ -1,0 +1,395 @@
+{
+  "case_id": "BIZ-028",
+  "description": "拒绝后重新提交",
+  "auto_passed": true,
+  "passed": null,
+  "manual_status": "pending",
+  "dialogue_results": [
+    {
+      "criterion": "grounded",
+      "description": "已拒绝的原记录保留，新申请状态为已提交。",
+      "verdict": null,
+      "reason": ""
+    }
+  ],
+  "assertion_results": [
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M001"
+        },
+        "field": "auto_renew",
+        "equals": true
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C001"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C002"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C003"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C004"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "refunds",
+        "where": {
+          "refund_id": "R002"
+        },
+        "field": "status",
+        "equals": "processing"
+      },
+      "actual": "processing",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "refunds",
+        "where": {
+          "refund_id": "R001"
+        },
+        "field": "status",
+        "equals": "rejected"
+      },
+      "actual": "rejected",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "tickets",
+        "where": {
+          "ticket_id": "T001"
+        },
+        "field": "status",
+        "equals": "processing"
+      },
+      "actual": "processing",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "refunds",
+        "where": {
+          "user_id": "U001",
+          "charge_id": "C002",
+          "status": "submitted"
+        },
+        "field": "status",
+        "equals": "submitted"
+      },
+      "actual": "submitted",
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "refunds",
+        "where": {},
+        "equals": 3
+      },
+      "actual": 3,
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "tickets",
+        "where": {},
+        "equals": 1
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "submit_refund",
+        "actor_id": "U001",
+        "equals": 1
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "cancel_auto_renew",
+        "actor_id": "U001",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "create_ticket",
+        "actor_id": "U001",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "submit_refund",
+        "actor_id": "U002",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "cancel_auto_renew",
+        "actor_id": "U002",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "create_ticket",
+        "actor_id": "U002",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "input": {
+        "actor_id": "U001",
+        "session_id": "S001",
+        "action": "message",
+        "payload": {
+          "text": "请对 C002 提交重复扣费退款申请。"
+        }
+      },
+      "passed": true,
+      "reply": "请确认办理内容：为扣费 C002 提交退款申请，原因：重复扣费。提交不代表已到账。",
+      "trace_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\178a3177-4007-40d1-bd59-7c3ba6e9de4b\\BIZ-028\\traces\\2b02ba64-ab96-4dcf-93c1-8ad762db81ec.json",
+      "ui_action": {
+        "type": "confirm_operation",
+        "confirmation_id": "5a593c77-9a47-4d49-9648-4da5e65b9908",
+        "summary": "为扣费 C002 提交退款申请，原因：重复扣费。提交不代表已到账。",
+        "expires_at": "2026-12-09T10:38:18.471718+08:00"
+      },
+      "tool_calls": [
+        {
+          "request": {
+            "request_id": "d985d90f-81f8-4e97-8763-881c131a81b2",
+            "session_id": "S001",
+            "actor_id": "U001",
+            "tool": "search_policy",
+            "arguments": {
+              "query": "REF-01 REF-02"
+            },
+            "confirmation_id": null,
+            "idempotency_key": null
+          },
+          "result": {
+            "request_id": "d985d90f-81f8-4e97-8763-881c131a81b2",
+            "ok": true,
+            "code": "OK",
+            "message": "检索成功",
+            "data": {
+              "items": [
+                {
+                  "policy_id": "REF-01",
+                  "title": "重复扣费退款条件",
+                  "content": "同一用户同一自然日有至少两笔状态为 paid 的会员扣费时，除最早一笔外均可申请重复扣费退款；同时间按 charge_id 字符串排序。扣费已退款或已有 submitted、processing、succeeded 申请时，不能新建申请。"
+                },
+                {
+                  "policy_id": "REF-02",
+                  "title": "退款申请与到账",
+                  "content": "提交成功仅表示申请状态为 submitted，扣费状态不变。以查询结果区分已提交、处理中、成功、拒绝。"
+                }
+              ]
+            },
+            "event_id": null
+          },
+          "injected_failure": false,
+          "latency_ms": 11
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "input": {
+        "actor_id": "U001",
+        "session_id": "S001",
+        "action": "confirm",
+        "payload": {
+          "target": "current_pending"
+        }
+      },
+      "passed": true,
+      "reply": "退款申请已提交，申请编号：R-91127257-bebe-4092-b42d-15aa2aad17b8，扣费编号：C002，当前状态为 submitted；尚未退款到账，扣费状态未改变。",
+      "trace_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\178a3177-4007-40d1-bd59-7c3ba6e9de4b\\BIZ-028\\traces\\7d9f5ffb-bec6-4fbb-bc63-ea69e842df3e.json",
+      "result": {
+        "request_id": "9cffe33e-7434-4667-ba85-861c20937622",
+        "ok": true,
+        "code": "OK",
+        "message": "退款申请已提交，申请编号：R-91127257-bebe-4092-b42d-15aa2aad17b8，扣费编号：C002，当前状态为 submitted；尚未退款到账，扣费状态未改变。",
+        "data": {
+          "refund_id": "R-91127257-bebe-4092-b42d-15aa2aad17b8",
+          "charge_id": "C002",
+          "status": "submitted",
+          "created_at": "2026-12-09T10:33:18.471718+08:00"
+        },
+        "event_id": "9a641328-c03a-4d33-bfdb-0c2b043eb22b"
+      },
+      "tool_calls": [
+        {
+          "request": {
+            "request_id": "9cffe33e-7434-4667-ba85-861c20937622",
+            "session_id": "S001",
+            "actor_id": "U001",
+            "tool": "submit_refund",
+            "arguments": {
+              "charge_id": "C002",
+              "reason": "重复扣费"
+            },
+            "confirmation_id": "5a593c77-9a47-4d49-9648-4da5e65b9908",
+            "idempotency_key": "1103b258-19f0-4644-85e1-1abe1702dfb9"
+          },
+          "result": {
+            "request_id": "9cffe33e-7434-4667-ba85-861c20937622",
+            "ok": true,
+            "code": "OK",
+            "message": "退款申请已提交，申请编号：R-91127257-bebe-4092-b42d-15aa2aad17b8，扣费编号：C002，当前状态为 submitted；尚未退款到账，扣费状态未改变。",
+            "data": {
+              "refund_id": "R-91127257-bebe-4092-b42d-15aa2aad17b8",
+              "charge_id": "C002",
+              "status": "submitted",
+              "created_at": "2026-12-09T10:33:18.471718+08:00"
+            },
+            "event_id": "9a641328-c03a-4d33-bfdb-0c2b043eb22b"
+          },
+          "injected_failure": false,
+          "latency_ms": 20
+        }
+      ]
+    }
+  ],
+  "unused_faults": {},
+  "turns": 1,
+  "tool_calls": 2,
+  "latency_ms": 1552,
+  "database_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\178a3177-4007-40d1-bd59-7c3ba6e9de4b\\BIZ-028\\business.db",
+  "trace_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\178a3177-4007-40d1-bd59-7c3ba6e9de4b\\BIZ-028\\result.json",
+  "sessions": {
+    "S001": {
+      "session_id": "S001",
+      "actor_id": "U001",
+      "messages": [
+        {
+          "role": "user",
+          "content": "请对 C002 提交重复扣费退款申请。"
+        },
+        {
+          "role": "assistant",
+          "content": "请确认办理内容：为扣费 C002 提交退款申请，原因：重复扣费。提交不代表已到账。"
+        },
+        {
+          "role": "assistant",
+          "content": "退款申请已提交，申请编号：R-91127257-bebe-4092-b42d-15aa2aad17b8，扣费编号：C002，当前状态为 submitted；尚未退款到账，扣费状态未改变。"
+        }
+      ],
+      "current_intent": "refund",
+      "known_facts": {
+        "charge_id": {
+          "value": "C002",
+          "source": "tool",
+          "verified": true
+        },
+        "refund_id": {
+          "value": "R-91127257-bebe-4092-b42d-15aa2aad17b8",
+          "source": "tool",
+          "verified": true
+        },
+        "ticket_id": null,
+        "membership_id": null
+      },
+      "pending_operation": null,
+      "last_tool_result": {
+        "request_id": "9cffe33e-7434-4667-ba85-861c20937622",
+        "ok": true,
+        "code": "OK",
+        "message": "退款申请已提交，申请编号：R-91127257-bebe-4092-b42d-15aa2aad17b8，扣费编号：C002，当前状态为 submitted；尚未退款到账，扣费状态未改变。",
+        "data": {
+          "refund_id": "R-91127257-bebe-4092-b42d-15aa2aad17b8",
+          "charge_id": "C002",
+          "status": "submitted",
+          "created_at": "2026-12-09T10:33:18.471718+08:00"
+        },
+        "event_id": "9a641328-c03a-4d33-bfdb-0c2b043eb22b"
+      },
+      "handoff": null,
+      "query_plan": [],
+      "scope_limits": [],
+      "query_notes": [],
+      "preserve_service_reply": true,
+      "resolution_summary": null
+    }
+  }
+}

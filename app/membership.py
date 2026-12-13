@@ -66,6 +66,7 @@ def query_entitlements(actor_id, db_path=None, current_time=None):
         "period_start": row["period_start"], "period_end": row["period_end"],
         "period_active": active, "auto_renew": bool(row["auto_renew"]),
         "period_status": period_status,
+        "activation_rule": "已有周期按 period_start <= 查询时间 < period_end 生效，不依赖 auto_renew；查询不扣费、不创建新周期。",
         "recorded_usage_kind": "preset" if period_status == "future" else "actual",
         "features": effective_plan["features"], "report_quota": quota,
         "reports_used": used, "reports_remaining": max(0, quota - used),

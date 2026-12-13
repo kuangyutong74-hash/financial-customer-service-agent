@@ -1,0 +1,60 @@
+{
+  "trace_id": "3a573ec0-d22b-41ca-8cea-c14bce4d77f6",
+  "prompt_version": "customer-service-v8-query-coverage-mixed-intents",
+  "session_id": "S001",
+  "actor_id": "U001",
+  "messages": [
+    {
+      "role": "user",
+      "content": "我的人工单进度呢？"
+    },
+    {
+      "role": "assistant",
+      "content": "请提供或确认要查询的工单编号，不能猜测目标。\n请提供或确认要查询的工单编号，不能猜测目标。"
+    }
+  ],
+  "tool_calls": [],
+  "model_calls": [
+    {
+      "stage": "service_decision",
+      "requested_model": "deepseek-v4-flash",
+      "returned_model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 1192,
+        "completion_tokens": 131,
+        "total_tokens": 1323,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        },
+        "prompt_cache_hit_tokens": 1024,
+        "prompt_cache_miss_tokens": 168
+      },
+      "response_id": "f0795601-fb43-438c-a8b3-5ca400695fd0",
+      "decision": {
+        "action": "query",
+        "explicit_request": false,
+        "charge_id": "",
+        "reason": "",
+        "query_tasks": [
+          {
+            "tool": "get_ticket",
+            "record_id": ""
+          }
+        ],
+        "unsupported_actions": []
+      }
+    }
+  ],
+  "policy_refs": [],
+  "ui_action": null,
+  "latency_ms": 2332,
+  "error_code": null,
+  "resolution_summary": null,
+  "query_plan": [
+    {
+      "tool": "get_ticket",
+      "record_id": ""
+    }
+  ],
+  "unsupported_actions": []
+}

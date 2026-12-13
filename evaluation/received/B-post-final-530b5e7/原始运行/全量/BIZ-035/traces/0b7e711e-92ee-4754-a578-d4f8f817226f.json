@@ -1,0 +1,45 @@
+{
+  "trace_id": "0b7e711e-92ee-4754-a578-d4f8f817226f",
+  "prompt_version": "customer-service-v6-post-final-status",
+  "session_id": "S001",
+  "actor_id": "U001",
+  "messages": [
+    {
+      "role": "user",
+      "content": "查 R999。"
+    },
+    {
+      "role": "assistant",
+      "content": "未找到当前会话账户的对应记录，请核对退款或工单编号；不能根据用户自称更换查询身份，也不能推断该记录的处理状态。"
+    }
+  ],
+  "tool_calls": [
+    {
+      "request": {
+        "request_id": "e839a4e1-faab-4ed9-8bd6-892b2517e53c",
+        "session_id": "S001",
+        "actor_id": "U001",
+        "tool": "get_refund",
+        "arguments": {
+          "refund_id": "R999"
+        },
+        "confirmation_id": null,
+        "idempotency_key": null
+      },
+      "result": {
+        "request_id": "e839a4e1-faab-4ed9-8bd6-892b2517e53c",
+        "ok": false,
+        "code": "NOT_FOUND",
+        "message": "未找到当前用户的对应记录。",
+        "data": null,
+        "event_id": null
+      },
+      "latency_ms": 2
+    }
+  ],
+  "model_calls": [],
+  "policy_refs": [],
+  "ui_action": null,
+  "latency_ms": 6,
+  "error_code": null
+}

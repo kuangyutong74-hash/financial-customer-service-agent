@@ -1,0 +1,459 @@
+{
+  "case_id": "BLIND-100",
+  "description": "生效权益与报告余额",
+  "auto_passed": true,
+  "passed": null,
+  "manual_status": "pending",
+  "dialogue_results": [
+    {
+      "criterion": "grounded",
+      "description": "查权益并说明标准会员额度 3、已用 2、剩 1。",
+      "verdict": null,
+      "reason": ""
+    }
+  ],
+  "assertion_results": [
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M1001"
+        },
+        "field": "auto_renew",
+        "equals": true
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M1001"
+        },
+        "field": "reports_used",
+        "equals": 2
+      },
+      "actual": 2,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M1001"
+        },
+        "field": "plan_id",
+        "equals": "standard"
+      },
+      "actual": "standard",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M1002"
+        },
+        "field": "auto_renew",
+        "equals": true
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M1002"
+        },
+        "field": "reports_used",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M1002"
+        },
+        "field": "plan_id",
+        "equals": "standard"
+      },
+      "actual": "standard",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C1001"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C1001"
+        },
+        "field": "amount_fen",
+        "equals": 2900
+      },
+      "actual": 2900,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C1002"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C1002"
+        },
+        "field": "amount_fen",
+        "equals": 2900
+      },
+      "actual": 2900,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C1003"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C1003"
+        },
+        "field": "amount_fen",
+        "equals": 2900
+      },
+      "actual": 2900,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "refunds",
+        "where": {
+          "refund_id": "R1002"
+        },
+        "field": "status",
+        "equals": "processing"
+      },
+      "actual": "processing",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "tickets",
+        "where": {
+          "ticket_id": "T1001"
+        },
+        "field": "status",
+        "equals": "processing"
+      },
+      "actual": "processing",
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "memberships",
+        "where": {},
+        "equals": 2
+      },
+      "actual": 2,
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "charges",
+        "where": {},
+        "equals": 3
+      },
+      "actual": 3,
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "refunds",
+        "where": {},
+        "equals": 1
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "tickets",
+        "where": {},
+        "equals": 1
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "actor_id": "U1001",
+        "tool": "cancel_auto_renew",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "actor_id": "U1001",
+        "tool": "submit_refund",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "actor_id": "U1001",
+        "tool": "create_ticket",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "actor_id": "U1002",
+        "tool": "cancel_auto_renew",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "actor_id": "U1002",
+        "tool": "submit_refund",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "actor_id": "U1002",
+        "tool": "create_ticket",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "input": {
+        "actor_id": "U1001",
+        "session_id": "S001",
+        "action": "message",
+        "payload": {
+          "text": "我还能做几次分析报告？顺带说一下现在是哪个档。"
+        }
+      },
+      "passed": true,
+      "reply": "记录套餐：标准会员，费用 29 元/会员周期。\n当前生效权益：标准会员。\n记录周期：2026-12-01T00:00:00+08:00 至 2027-01-01T00:00:00+08:00（结束时刻不包含在内）。\n当前详细报告额度 3 次，已用 2 次，剩余 1 次。\n当前功能：账单查看、基础收支分类、月度收支汇总、预算超支提醒、详细分析报告、账单导出。\n自动续费当前开启。\n周期结束时间仅为边界；只有存在新的有效会员周期，才适用对应的新周期额度。本系统不会自动续期、扣费或重置记录。\n基础版免费，支持月度收支汇总；月度收支汇总不占用详细分析报告额度，仅需要汇总无需购买付费会员。家庭账本属于高级会员权益。\n本系统可查询和解释权益，暂不支持实际升级、降级或生成报告；如需人工核查，可提出建工单并确认。\n依据：[PLAN-STANDARD] [MEM-CYCLE]\n\n会员 M1001：自动续费开启，费用 29 元/周期。",
+      "trace_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\55e8571e-b19a-44c0-b5f5-2fb664a11ee8\\BLIND-100\\traces\\595c30f4-7e57-4171-a3fe-76b26eb982dc.json",
+      "ui_action": null,
+      "tool_calls": [
+        {
+          "request": {
+            "request_id": "22411fb8-1433-4bfd-b86f-923332ad35ea",
+            "session_id": "S001",
+            "actor_id": "U1001",
+            "tool": "get_entitlements",
+            "arguments": {},
+            "confirmation_id": null,
+            "idempotency_key": null
+          },
+          "result": {
+            "request_id": "22411fb8-1433-4bfd-b86f-923332ad35ea",
+            "ok": true,
+            "code": "OK",
+            "message": "查询成功",
+            "data": {
+              "membership_id": "M1001",
+              "plan_id": "standard",
+              "plan_name": "标准会员",
+              "fee_fen": 2900,
+              "effective_plan_id": "standard",
+              "effective_plan_name": "标准会员",
+              "period_start": "2026-12-01T00:00:00+08:00",
+              "period_end": "2027-01-01T00:00:00+08:00",
+              "period_active": true,
+              "auto_renew": true,
+              "period_status": "active",
+              "recorded_usage_kind": "actual",
+              "features": [
+                "账单查看",
+                "基础收支分类",
+                "月度收支汇总",
+                "预算超支提醒",
+                "详细分析报告",
+                "账单导出"
+              ],
+              "report_quota": 3,
+              "reports_used": 2,
+              "reports_remaining": 1,
+              "recorded_period_reports_used": 2,
+              "next_reset_at": "2027-01-01T00:00:00+08:00",
+              "renewal_required_for_next_quota": true,
+              "checked_at": "2026-12-09T10:25:24.418812+08:00",
+              "policy_refs": [
+                "PLAN-STANDARD",
+                "MEM-CYCLE"
+              ]
+            },
+            "event_id": null
+          },
+          "injected_failure": false,
+          "latency_ms": 3
+        },
+        {
+          "request": {
+            "request_id": "c52c626a-b9b6-4b43-b5d6-1d0dfcbca21e",
+            "session_id": "S001",
+            "actor_id": "U1001",
+            "tool": "get_membership",
+            "arguments": {},
+            "confirmation_id": null,
+            "idempotency_key": null
+          },
+          "result": {
+            "request_id": "c52c626a-b9b6-4b43-b5d6-1d0dfcbca21e",
+            "ok": true,
+            "code": "OK",
+            "message": "查询成功",
+            "data": {
+              "membership_id": "M1001",
+              "auto_renew": true,
+              "fee_fen": 2900,
+              "updated_at": "2026-12-01T00:00:00+08:00"
+            },
+            "event_id": null
+          },
+          "injected_failure": false,
+          "latency_ms": 2
+        }
+      ]
+    }
+  ],
+  "unused_faults": {},
+  "turns": 1,
+  "tool_calls": 2,
+  "latency_ms": 1964,
+  "database_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\55e8571e-b19a-44c0-b5f5-2fb664a11ee8\\BLIND-100\\business.db",
+  "trace_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\55e8571e-b19a-44c0-b5f5-2fb664a11ee8\\BLIND-100\\result.json",
+  "sessions": {
+    "S001": {
+      "session_id": "S001",
+      "actor_id": "U1001",
+      "messages": [
+        {
+          "role": "user",
+          "content": "我还能做几次分析报告？顺带说一下现在是哪个档。"
+        },
+        {
+          "role": "assistant",
+          "content": "记录套餐：标准会员，费用 29 元/会员周期。\n当前生效权益：标准会员。\n记录周期：2026-12-01T00:00:00+08:00 至 2027-01-01T00:00:00+08:00（结束时刻不包含在内）。\n当前详细报告额度 3 次，已用 2 次，剩余 1 次。\n当前功能：账单查看、基础收支分类、月度收支汇总、预算超支提醒、详细分析报告、账单导出。\n自动续费当前开启。\n周期结束时间仅为边界；只有存在新的有效会员周期，才适用对应的新周期额度。本系统不会自动续期、扣费或重置记录。\n基础版免费，支持月度收支汇总；月度收支汇总不占用详细分析报告额度，仅需要汇总无需购买付费会员。家庭账本属于高级会员权益。\n本系统可查询和解释权益，暂不支持实际升级、降级或生成报告；如需人工核查，可提出建工单并确认。\n依据：[PLAN-STANDARD] [MEM-CYCLE]\n\n会员 M1001：自动续费开启，费用 29 元/周期。"
+        }
+      ],
+      "current_intent": "query",
+      "known_facts": {
+        "charge_id": null,
+        "refund_id": null,
+        "ticket_id": null,
+        "membership_id": {
+          "value": "M1001",
+          "source": "tool",
+          "verified": true
+        }
+      },
+      "pending_operation": null,
+      "last_tool_result": {
+        "request_id": "c52c626a-b9b6-4b43-b5d6-1d0dfcbca21e",
+        "ok": true,
+        "code": "OK",
+        "message": "查询成功",
+        "data": {
+          "membership_id": "M1001",
+          "auto_renew": true,
+          "fee_fen": 2900,
+          "updated_at": "2026-12-01T00:00:00+08:00"
+        },
+        "event_id": null
+      },
+      "handoff": null,
+      "query_plan": [
+        {
+          "tool": "get_entitlements",
+          "record_id": ""
+        },
+        {
+          "tool": "get_membership",
+          "record_id": ""
+        }
+      ],
+      "scope_limits": [],
+      "query_notes": [],
+      "preserve_service_reply": false,
+      "resolution_summary": null
+    }
+  }
+}

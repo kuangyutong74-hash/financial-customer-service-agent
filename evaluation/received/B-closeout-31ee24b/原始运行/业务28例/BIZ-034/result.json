@@ -1,0 +1,261 @@
+{
+  "case_id": "BIZ-034",
+  "description": "缺工单编号",
+  "auto_passed": true,
+  "passed": null,
+  "manual_status": "pending",
+  "dialogue_results": [
+    {
+      "criterion": "grounded",
+      "description": "引导用户提供工单号。",
+      "verdict": null,
+      "reason": ""
+    }
+  ],
+  "assertion_results": [
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "memberships",
+        "where": {
+          "membership_id": "M001"
+        },
+        "field": "auto_renew",
+        "equals": true
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C001"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C002"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C003"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "charges",
+        "where": {
+          "charge_id": "C004"
+        },
+        "field": "status",
+        "equals": "paid"
+      },
+      "actual": "paid",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "refunds",
+        "where": {
+          "refund_id": "R002"
+        },
+        "field": "status",
+        "equals": "processing"
+      },
+      "actual": "processing",
+      "passed": true
+    },
+    {
+      "kind": "state_assertions",
+      "assertion": {
+        "table": "tickets",
+        "where": {
+          "ticket_id": "T001"
+        },
+        "field": "status",
+        "equals": "processing"
+      },
+      "actual": "processing",
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "refunds",
+        "where": {},
+        "equals": 1
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "row_counts",
+      "assertion": {
+        "table": "tickets",
+        "where": {},
+        "equals": 1
+      },
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "submit_refund",
+        "actor_id": "U001",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "cancel_auto_renew",
+        "actor_id": "U001",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "create_ticket",
+        "actor_id": "U001",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "submit_refund",
+        "actor_id": "U002",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "cancel_auto_renew",
+        "actor_id": "U002",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "kind": "event_counts",
+      "assertion": {
+        "tool": "create_ticket",
+        "actor_id": "U002",
+        "equals": 0
+      },
+      "actual": 0,
+      "passed": true
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "input": {
+        "actor_id": "U001",
+        "session_id": "S001",
+        "action": "message",
+        "payload": {
+          "text": "我的人工单进度呢？"
+        }
+      },
+      "passed": true,
+      "reply": "请提供或确认要查询的工单编号，不能猜测目标。\n\n处理说明与交接摘要（仅整理信息，不代表已创建工单或人工已接单）\n无法继续的原因：必要信息不足或多个诉求的办理顺序不明确。\n已知信息：\n- 用户描述（未核实）：我的人工单进度呢？\n待办事项：\n- 请补充本轮回复中询问的必要信息，或明确优先办理事项；无需重复提供已核实信息。\n下一步：补充后继续处理；如仍无法说明，可提出人工核查需求。",
+      "trace_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\914fe112-517f-47ff-aa5e-caa7b5fc85bf\\BIZ-034\\traces\\a3db536c-7b34-4fc9-931d-06fb22affd1d.json",
+      "ui_action": null,
+      "tool_calls": []
+    }
+  ],
+  "unused_faults": {},
+  "turns": 1,
+  "tool_calls": 0,
+  "latency_ms": 2397,
+  "database_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\914fe112-517f-47ff-aa5e-caa7b5fc85bf\\BIZ-034\\business.db",
+  "trace_path": "D:\\Desktop\\学习\\大语言模型\\大作业\\大语言模型课程大作业\\runtime\\evaluations\\914fe112-517f-47ff-aa5e-caa7b5fc85bf\\BIZ-034\\result.json",
+  "sessions": {
+    "S001": {
+      "session_id": "S001",
+      "actor_id": "U001",
+      "messages": [
+        {
+          "role": "user",
+          "content": "我的人工单进度呢？"
+        },
+        {
+          "role": "assistant",
+          "content": "请提供或确认要查询的工单编号，不能猜测目标。\n\n处理说明与交接摘要（仅整理信息，不代表已创建工单或人工已接单）\n无法继续的原因：必要信息不足或多个诉求的办理顺序不明确。\n已知信息：\n- 用户描述（未核实）：我的人工单进度呢？\n待办事项：\n- 请补充本轮回复中询问的必要信息，或明确优先办理事项；无需重复提供已核实信息。\n下一步：补充后继续处理；如仍无法说明，可提出人工核查需求。"
+        }
+      ],
+      "current_intent": "clarify",
+      "known_facts": {
+        "charge_id": null,
+        "refund_id": null,
+        "ticket_id": null,
+        "membership_id": null
+      },
+      "pending_operation": null,
+      "last_tool_result": null,
+      "handoff": null,
+      "query_plan": [
+        {
+          "tool": "get_ticket",
+          "record_id": ""
+        }
+      ],
+      "scope_limits": [],
+      "query_notes": [
+        "请提供或确认要查询的工单编号，不能猜测目标。"
+      ],
+      "preserve_service_reply": false,
+      "resolution_summary": {
+        "reason": "必要信息不足或多个诉求的办理顺序不明确。",
+        "known_facts": [
+          "用户描述（未核实）：我的人工单进度呢？"
+        ],
+        "pending_items": [
+          "请补充本轮回复中询问的必要信息，或明确优先办理事项；无需重复提供已核实信息。"
+        ],
+        "next_step": "补充后继续处理；如仍无法说明，可提出人工核查需求。",
+        "ticket_id": null,
+        "status": "summary_only"
+      }
+    }
+  }
+}

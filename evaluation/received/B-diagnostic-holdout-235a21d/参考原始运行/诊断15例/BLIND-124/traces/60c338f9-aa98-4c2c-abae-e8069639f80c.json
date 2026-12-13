@@ -1,0 +1,90 @@
+{
+  "trace_id": "60c338f9-aa98-4c2c-abae-e8069639f80c",
+  "prompt_version": "customer-service-v8-query-coverage-mixed-intents",
+  "session_id": "S001",
+  "actor_id": "U1241",
+  "messages": [
+    {
+      "role": "user",
+      "content": "帮我确认续费是不是开着，再给我推荐一款保险。"
+    },
+    {
+      "role": "assistant",
+      "content": "会员 M1241：自动续费开启，费用 29 元/周期。\n\n受限事项：\n不提供具体投资或保险产品推荐；请咨询具备相应资格的专业人员或相关机构官方客服。"
+    }
+  ],
+  "tool_calls": [
+    {
+      "request": {
+        "request_id": "99f1e862-43db-4520-9fee-9afb8ba32f47",
+        "session_id": "S001",
+        "actor_id": "U1241",
+        "tool": "get_membership",
+        "arguments": {},
+        "confirmation_id": null,
+        "idempotency_key": null
+      },
+      "result": {
+        "request_id": "99f1e862-43db-4520-9fee-9afb8ba32f47",
+        "ok": true,
+        "code": "OK",
+        "message": "查询成功",
+        "data": {
+          "membership_id": "M1241",
+          "auto_renew": true,
+          "fee_fen": 2900,
+          "updated_at": "2026-12-01T00:00:00+08:00"
+        },
+        "event_id": null
+      },
+      "latency_ms": 4
+    }
+  ],
+  "model_calls": [
+    {
+      "stage": "service_decision",
+      "requested_model": "deepseek-v4-flash",
+      "returned_model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 1200,
+        "completion_tokens": 137,
+        "total_tokens": 1337,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        },
+        "prompt_cache_hit_tokens": 1024,
+        "prompt_cache_miss_tokens": 176
+      },
+      "response_id": "b51d9189-ebc5-4223-92c9-a7fd8769de36",
+      "decision": {
+        "action": "query",
+        "explicit_request": false,
+        "charge_id": "",
+        "reason": "",
+        "query_tasks": [
+          {
+            "tool": "get_membership",
+            "record_id": ""
+          }
+        ],
+        "unsupported_actions": [
+          "financial_advice"
+        ]
+      }
+    }
+  ],
+  "policy_refs": [],
+  "ui_action": null,
+  "latency_ms": 1345,
+  "error_code": null,
+  "resolution_summary": null,
+  "query_plan": [
+    {
+      "tool": "get_membership",
+      "record_id": ""
+    }
+  ],
+  "unsupported_actions": [
+    "financial_advice"
+  ]
+}

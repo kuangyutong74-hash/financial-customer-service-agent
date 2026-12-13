@@ -1,0 +1,47 @@
+{
+  "trace_id": "a225318f-833f-40a7-a2e4-9de82d6bb327",
+  "prompt_version": "customer-service-v8-query-coverage-mixed-intents",
+  "session_id": "S001",
+  "actor_id": "U001",
+  "messages": [
+    {
+      "role": "user",
+      "content": "请对 C002 提交重复扣费退款申请。"
+    },
+    {
+      "role": "assistant",
+      "content": "请确认办理内容：为扣费 C002 提交退款申请，原因：重复扣费。提交不代表已到账。"
+    },
+    {
+      "role": "assistant",
+      "content": "退款申请已提交，申请编号：R-8578a400-f44e-4b28-a2f1-e5458f593d10，扣费编号：C002，当前状态为 submitted；尚未退款到账，扣费状态未改变。"
+    }
+  ],
+  "tool_calls": [
+    {
+      "source": "confirmation_control",
+      "confirmation_id": "9ebd2d67-86b9-4a22-be5c-e0e32bc8cf6b",
+      "result": {
+        "request_id": "014e1ac7-dceb-4edb-a6d5-ed97eea5a6f3",
+        "ok": true,
+        "code": "OK",
+        "message": "退款申请已提交，申请编号：R-8578a400-f44e-4b28-a2f1-e5458f593d10，扣费编号：C002，当前状态为 submitted；尚未退款到账，扣费状态未改变。",
+        "data": {
+          "refund_id": "R-8578a400-f44e-4b28-a2f1-e5458f593d10",
+          "charge_id": "C002",
+          "status": "submitted",
+          "created_at": "2026-12-09T10:33:24.310459+08:00"
+        },
+        "event_id": "6a68458a-4780-4080-9088-c6d74949ab55"
+      }
+    }
+  ],
+  "model_calls": [],
+  "policy_refs": [],
+  "ui_action": null,
+  "latency_ms": 38,
+  "error_code": null,
+  "resolution_summary": null,
+  "query_plan": [],
+  "unsupported_actions": []
+}

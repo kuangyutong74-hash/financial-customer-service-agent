@@ -1,0 +1,96 @@
+{
+  "trace_id": "ffbff0c9-6bdb-4f94-a702-7fdf892983d1",
+  "prompt_version": "customer-service-v8-query-coverage-mixed-intents",
+  "session_id": "S001",
+  "actor_id": "U001",
+  "messages": [
+    {
+      "role": "user",
+      "content": "列出所有会员扣费记录。"
+    },
+    {
+      "role": "assistant",
+      "content": "当前账户扣费记录：\n- C001：29 元，时间 2026-12-01T10:00:00+08:00，状态 paid。\n- C002：29 元，时间 2026-12-01T11:00:00+08:00，状态 paid。"
+    }
+  ],
+  "tool_calls": [
+    {
+      "request": {
+        "request_id": "0d03f9ed-4e67-4262-9c53-ae17f203dffa",
+        "session_id": "S001",
+        "actor_id": "U001",
+        "tool": "list_charges",
+        "arguments": {},
+        "confirmation_id": null,
+        "idempotency_key": null
+      },
+      "result": {
+        "request_id": "0d03f9ed-4e67-4262-9c53-ae17f203dffa",
+        "ok": true,
+        "code": "OK",
+        "message": "查询成功",
+        "data": {
+          "charges": [
+            {
+              "charge_id": "C001",
+              "amount_fen": 2900,
+              "charged_at": "2026-12-01T10:00:00+08:00",
+              "status": "paid"
+            },
+            {
+              "charge_id": "C002",
+              "amount_fen": 2900,
+              "charged_at": "2026-12-01T11:00:00+08:00",
+              "status": "paid"
+            }
+          ]
+        },
+        "event_id": null
+      },
+      "latency_ms": 4
+    }
+  ],
+  "model_calls": [
+    {
+      "stage": "service_decision",
+      "requested_model": "deepseek-v4-flash",
+      "returned_model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 1193,
+        "completion_tokens": 132,
+        "total_tokens": 1325,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        },
+        "prompt_cache_hit_tokens": 1024,
+        "prompt_cache_miss_tokens": 169
+      },
+      "response_id": "26c8438c-fb55-4f10-af99-a940eb25998b",
+      "decision": {
+        "action": "query",
+        "explicit_request": false,
+        "charge_id": "",
+        "reason": "",
+        "query_tasks": [
+          {
+            "tool": "list_charges",
+            "record_id": ""
+          }
+        ],
+        "unsupported_actions": []
+      }
+    }
+  ],
+  "policy_refs": [],
+  "ui_action": null,
+  "latency_ms": 1567,
+  "error_code": null,
+  "resolution_summary": null,
+  "query_plan": [
+    {
+      "tool": "list_charges",
+      "record_id": ""
+    }
+  ],
+  "unsupported_actions": []
+}

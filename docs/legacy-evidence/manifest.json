@@ -1,0 +1,15 @@
+{
+  "dataset": "DianJin/DianJin-CSC-Data",
+  "revision": "fc4694c66d4426c480d3b420e11862edbfe8787c",
+  "note": "RoleCS为原始训练文件；CSConv为按话题分层抽取的课程公开评估子集，保持原始对话格式。",
+  "files": {
+    "data/RoleCS.json": {
+      "bytes": 66224718,
+      "sha256": "a29aca1d411c25e49e8641fca4e5ae4f53e6cb874ca1f6ba12826e4d5c54af1c"
+    },
+    "data/CSConv.json": {
+      "bytes": 1989157,
+      "sha256": "b069e911eee8b1712e1576176e8109469a11b036220c6f6f19bdec5b4d1d49a5"
+    }
+  }
+}

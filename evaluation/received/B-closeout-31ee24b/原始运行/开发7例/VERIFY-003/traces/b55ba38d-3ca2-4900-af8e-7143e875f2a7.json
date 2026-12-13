@@ -1,0 +1,94 @@
+{
+  "trace_id": "b55ba38d-3ca2-4900-af8e-7143e875f2a7",
+  "prompt_version": "customer-service-v10-query-boundaries-recovery",
+  "session_id": "VERIFY-S1",
+  "actor_id": "U1041",
+  "messages": [
+    {
+      "role": "user",
+      "content": "T999991 这个工单号不存在了吗？"
+    },
+    {
+      "role": "assistant",
+      "content": "工单：未找到当前会话账户的对应记录，请核对编号；不能根据用户自称更换查询身份，也不能推断该记录的处理状态。\n\n处理说明与交接摘要（仅整理信息，不代表已创建工单或人工已接单）\n无法继续的原因：未找到当前用户的对应记录。\n已知信息：\n- 用户描述（未核实）：T999991 这个工单号不存在了吗？\n待办事项：\n- 核对相关编号、记录归属和业务条件，明确用户希望处理的问题。\n下一步：请先核对信息；若仍有异议，可申请平台人工核查，经您确认后才创建工单。"
+    }
+  ],
+  "tool_calls": [
+    {
+      "request": {
+        "request_id": "a6fb77d6-7bda-4d0c-9e3e-468537d64a46",
+        "session_id": "VERIFY-S1",
+        "actor_id": "U1041",
+        "tool": "get_ticket",
+        "arguments": {
+          "ticket_id": "T999991"
+        },
+        "confirmation_id": null,
+        "idempotency_key": null
+      },
+      "result": {
+        "request_id": "a6fb77d6-7bda-4d0c-9e3e-468537d64a46",
+        "ok": false,
+        "code": "NOT_FOUND",
+        "message": "未找到当前用户的对应记录。",
+        "data": null,
+        "event_id": null
+      },
+      "latency_ms": 2
+    }
+  ],
+  "model_calls": [
+    {
+      "stage": "service_decision",
+      "requested_model": "deepseek-v4-flash",
+      "returned_model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 1456,
+        "completion_tokens": 135,
+        "total_tokens": 1591,
+        "prompt_tokens_details": {
+          "cached_tokens": 1280
+        },
+        "prompt_cache_hit_tokens": 1280,
+        "prompt_cache_miss_tokens": 176
+      },
+      "response_id": "6081ab98-6f1e-4fcf-bf62-db7c9d8f6a15",
+      "decision": {
+        "action": "query",
+        "explicit_request": false,
+        "charge_id": "",
+        "reason": "",
+        "query_tasks": [
+          {
+            "tool": "get_ticket",
+            "record_id": "T999991"
+          }
+        ],
+        "unsupported_actions": []
+      }
+    }
+  ],
+  "policy_refs": [],
+  "ui_action": null,
+  "latency_ms": 3254,
+  "error_code": null,
+  "resolution_summary": {
+    "reason": "未找到当前用户的对应记录。",
+    "known_facts": [
+      "用户描述（未核实）：T999991 这个工单号不存在了吗？"
+    ],
+    "pending_items": [
+      "核对相关编号、记录归属和业务条件，明确用户希望处理的问题。"
+    ],
+    "next_step": "请先核对信息；若仍有异议，可申请平台人工核查，经您确认后才创建工单。",
+    "ticket_id": null,
+    "status": "summary_only"
+  },
+  "query_plan": [
+    {
+      "tool": "get_ticket",
+      "record_id": "T999991"
+    }
+  ],
+  "unsupported_actions": []
+}
