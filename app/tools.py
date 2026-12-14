@@ -197,7 +197,7 @@ def _refund_eligibility(connection, actor_id, charge_id):
         AND status IN ('submitted', 'processing', 'succeeded')
     """, (actor_id, charge_id)).fetchone()
     if existing:
-        status_text = {'submitted': '已提交，尚未到账', 'processing': '处理中，尚未确认到账', 'succeeded': '退款已成功'}[existing['status']]
+        status_text = {'submitted': '已提交，尚未确认到账', 'processing': '处理中，尚未确认到账', 'succeeded': '退款已成功'}[existing['status']]
         return "ALREADY_EXISTS", f"该扣费已有退款申请 {existing['refund_id']}，状态为 {existing['status']}（{status_text}），不能重复提交。", {'refund_id': existing['refund_id'], 'charge_id': charge_id, 'status': existing['status']}
     if charge["status"] != "paid":
         return "BUSINESS_RULE_VIOLATION", "该扣费已退款，不能重复申请。", None
@@ -369,7 +369,7 @@ def _execute_confirmed(request, expected_tool, db_path=None, current_time=None):
                 """, (refund_id, request["actor_id"], arguments["charge_id"], arguments["reason"], updated_at))
                 before = {"charge": charge, "refund": None}
                 after = {"charge": charge, "refund": {**data, "reason": arguments["reason"], "user_id": request["actor_id"]}}
-                message = f"退款申请已提交，申请编号：{refund_id}，扣费编号：{arguments['charge_id']}，当前状态为 submitted；尚未退款到账，扣费状态未改变。"
+                message = f"退款申请已提交，申请编号：{refund_id}，扣费编号：{arguments['charge_id']}，当前状态为 submitted；尚未确认到账，扣费状态未改变。"
             else:
                 if connection.execute(
                     "SELECT user_id FROM users WHERE user_id = ?", (request["actor_id"],)

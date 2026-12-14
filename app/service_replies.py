@@ -18,7 +18,7 @@ def readable_time(value):
 
 
 def existing_refund_reply(data):
-    statuses = {'submitted':'已提交，尚未到账', 'processing':'还在处理中，尚未确认到账', 'succeeded':'已退款成功'}
+    statuses = {'submitted':'已提交，尚未确认到账', 'processing':'还在处理中，尚未确认到账', 'succeeded':'已退款成功'}
     return (f"{data['charge_id']} 已有退款申请 {data['refund_id']}，"
             + statuses.get(data['status'],'状态需要进一步核实') + '，不能重复申请。')
 
@@ -241,7 +241,7 @@ def query_reply(call, message='', saved_details=False):
     if name in ('get_refund', 'get_ticket'):
         ticket = name == 'get_ticket'
         descriptions = ({'open': '等待处理，不代表人工已接单', 'processing': '工单处理中，尚未确认问题已解决', 'closed': '工单已关闭，以处理记录为准'} if ticket else
-                        {'submitted': '已提交，尚未到账', 'processing': '退款处理中，尚未确认到账', 'succeeded': '退款成功', 'rejected': '退款申请已拒绝'})
+                        {'submitted': '已提交，尚未确认到账', 'processing': '退款处理中，尚未确认到账', 'succeeded': '退款成功', 'rejected': '退款申请已拒绝'})
         status = data['status']
         identifier = data['ticket_id' if ticket else 'refund_id']
         if not ticket and data.get('charge_id') and re.search(r'对应|关联|哪.{0,3}扣费', message) and not re.search(r'状态|进度|到账|详情|时间',message):

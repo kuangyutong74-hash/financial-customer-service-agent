@@ -1,2 +1,4 @@
 # Preserve frozen evaluation bytes across checkout platforms.
 evaluation/generalization60.jsonl -text whitespace=cr-at-eol
+evaluation/business28-acceptance-v2.jsonl -text whitespace=cr-at-eol
+evaluation/extension60-acceptance-v2.jsonl -text whitespace=cr-at-eol

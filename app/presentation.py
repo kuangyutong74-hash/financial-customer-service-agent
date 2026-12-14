@@ -76,6 +76,19 @@ def _valid_dates(candidate,calls):
     return True
 
 
+def unverified_nonarrival_claim(text):
+    """状态只支持尚未确认到账；用户反馈及明确否定这种推断可以保留。"""
+    pattern=r'(?:尚未|还未|仍未|未|还没|没有|没)(?:有)?(?:退款)?(?:到账|到(?:你|您)?(?:的)?(?:账户|账上|银行卡|卡里)|回到(?:你|您)?(?:的)?(?:账户|银行卡)|回来)'
+    for match in re.finditer(pattern,text):
+        prefix=re.split(r'[，,。！？；;\n]',text[:match.start()])[-1]
+        if re.search(r'(?:不能|无法|不应|不可)(?:据此)?(?:确认|确定|断言|认定|判断|说)(?:退款|这笔退款|钱|款项|是否|是不是|仍然|还|就|为|是|已|真的|[“”「」\"\x27])*$',prefix):
+            continue
+        if re.search(r'(?:用户|你|您)(?:反馈|反映|说|提到|描述)[：:、“\"]?$',prefix):
+            continue
+        return True
+    return False
+
+
 def assess_reply(candidate, factual_draft, calls, question=''):
     """返回可审计拒绝原因；日期、编号、金额和状态分别校验。"""
     def reject(code):
@@ -156,6 +169,8 @@ def assess_reply(candidate, factual_draft, calls, question=''):
                                     return reject('unverified_ticket_content')
                 if data.get('status')=='open' and re.search(r'人工(?:还|尚|仍)?(?:没有|没|未)(?:接手|接单)',candidate):
                     return reject('unverified_human_acceptance')
+            if name=='get_refund' and data.get('status') in ('submitted','processing') and unverified_nonarrival_claim(candidate):
+                return reject('unverified_refund_arrival')
             if data.get('status') in ('submitted', 'processing', 'open'):
                 for match in re.finditer(r'已(?:经)?到账|退款成功|问题已解决|人工已接单', candidate):
                     if not re.search(r'不代表|尚未|未确认|不能确认|不等于', candidate[max(0,match.start()-8):match.start()]):

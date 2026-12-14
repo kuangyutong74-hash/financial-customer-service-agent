@@ -20,7 +20,7 @@ from app.membership import load_plans
 
 
 REFUND_STATUS = {
-    "submitted": "已提交，尚未到账", "processing": "退款处理中，尚未确认到账",
+    "submitted": "已提交，尚未确认到账", "processing": "退款处理中，尚未确认到账",
     "succeeded": "退款成功", "rejected": "申请已拒绝",
 }
 TICKET_STATUS = {"open": "等待处理，尚未确认接单", "processing": "工单处理中，尚未确认问题已解决", "closed": "工单已关闭"}

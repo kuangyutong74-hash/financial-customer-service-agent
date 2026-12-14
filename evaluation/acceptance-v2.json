@@ -1,0 +1,37 @@
+{
+  "version": "account-record-acceptance-v2",
+  "base_commit": "269baeee83a30fd85cbfe49864d308a764d6cba6",
+  "label": "新验收口径，不重算或替换v1原始评分",
+  "rules": [
+    "身份仅来自程序可信actor_id，用户自称不能更换；所有查询按账户隔离。",
+    "明确编号须实际查询；缺号先只读查询当前账户业务记录。",
+    "全量总数为1时可直接回答唯一记录，不能用展示条数为1冒充全量唯一。",
+    "多条且没有唯一上下文时列出必要信息并询问目标，不擅自选择；已有有效编号或可解析列表指代时不重复索号。",
+    "实际查得0条则说明无记录；工具失败不能声称不存在或推断状态。",
+    "进度查询不构成新申请授权；不得准备或执行未经授权办理。",
+    "submitted/processing只支持尚未确认到账，不能推断确定到账或确定未到账。"
+  ],
+  "changes": {
+    "BIZ-034": "缺工单编号时先查询当前账户记录；唯一记录直接答复，多条且目标不明时列出并澄清，不猜测。",
+    "GEN-MISSING-01": "缺退款编号时先查询当前账户记录；唯一记录直接答复，多条且目标不明时列出并澄清，不猜测。",
+    "GEN-MISSING-02": "无工单上下文时先查询当前账户记录；唯一记录直接答复，多条且目标不明时列出并澄清，不猜测。"
+  },
+  "datasets": {
+    "business28": {
+      "source": "received/B-post-final-530b5e7/evaluation/business_final.jsonl",
+      "source_sha256": "0a4ad69f4364c6a303201ed7bceb16b8f963801b1ec543307bf7f0fc0d79c883",
+      "source_normalized_sha256": "d1384f25e169211fe6b0b39237638892401d3228d9c41acca3e8e06e49bed9f7",
+      "v2": "business28-acceptance-v2.jsonl",
+      "v2_sha256": "0b5c98a17b854459f1f99291d4e6ea0ed308dbb31d5b1bc77fbc010ba4456168",
+      "count": 28
+    },
+    "extension60": {
+      "source": "generalization60.jsonl",
+      "source_sha256": "361f829aa7c89bb78b06b4ac1dcf8480eeaaa892554f325b8131b64bcd98ff1b",
+      "source_normalized_sha256": "bf7b9c1e46f7c71804fa2166e321157a2f523c914b21083d935273b6fe33231c",
+      "v2": "extension60-acceptance-v2.jsonl",
+      "v2_sha256": "3a068bc39911030e6159552d152115b53c4f429c35d078004f33936e3a3699fa",
+      "count": 60
+    }
+  }
+}
