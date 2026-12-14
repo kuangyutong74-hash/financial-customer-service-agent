@@ -2,7 +2,7 @@
 import re
 import json
 from datetime import datetime
-from app.query_guards import refund_progress_question, summary_consultation
+from app.query_guards import refund_progress_question, summary_consultation, charge_detail_targets
 
 
 def readable_time(value):
@@ -194,7 +194,8 @@ def complaint_policy_reply(calls):
     return '本轮未取得投诉及人工核查流程的规则依据，暂时无法核实具体流程，可稍后重试；本轮未创建工单。'
 
 
-def query_reply(call, message='', saved_details=False):
+def query_reply(call, message='', saved_details=False, entitlement_fields=()):
+    user_message = message
     """逐项呈现工具已返回的事实；不同业务的状态含义分开。"""
     name, result = call['request']['tool'], call['result']
     if name in ('list_refunds','list_tickets'):
@@ -248,7 +249,9 @@ def query_reply(call, message='', saved_details=False):
             return f"这笔退款申请 {identifier} 对应的是扣费 {data['charge_id']}。"
         lines = [f"{'工单' if ticket else '退款申请'} {identifier}：{descriptions.get(status, '具体状态需要进一步核实')}。"]
         field, label = ('summary', '核查主题') if ticket else ('charge_id', '关联扣费编号')
-        if data.get(field):
+        show_field = (not ticket or not message or saved_details
+                      or re.search(r'主题|事项|核查什么|查什么|查哪|查的什么|查的是哪|最初核查|分别|什么事|详情|详细|所有信息|记录|关联|已知信息|交接内容', message))
+        if data.get(field) and show_field:
             lines.append(('核查的是：' if ticket else '对应扣费：') + str(data[field]) + '。')
         if ticket and (saved_details or re.search(r'记录了什么|记录.{0,5}哪些|关联|已知信息|交接内容',message)):
             saved=[]
@@ -267,14 +270,48 @@ def query_reply(call, message='', saved_details=False):
                 lines.append('创建时间：' + readable_time(data['created_at']) + '。')
         return '\n'.join(lines)
     if name == 'get_entitlements':
+        if entitlement_fields:
+            facts = {
+                'plan': f"你当前是{data['effective_plan_name']}。",
+                'family_ledger': '当前权益包含家庭账本。' if '家庭账本' in data['features'] else '当前权益不包含家庭账本。',
+                'report_quota': f"本期详细报告已用 {data['reports_used']} 次，剩余 {data['reports_remaining']} 次。",
+                'cycle': f"登记周期为 {data['period_start']} 至 {data['period_end']}，不含结束时刻。",
+                'renewal': '自动续费已开启。' if data['auto_renew'] else '自动续费已关闭。',
+            }
+            return ' '.join(facts[field] for field in dict.fromkeys(entitlement_fields))
+        if '家庭账本' in user_message and not re.search(r'档|比较|价格|费用|多少钱|到期|什么时候', user_message):
+            availability = '可以使用家庭账本' if '家庭账本' in data['features'] else '当前权益不包含家庭账本'
+            reply = f"你当前是{data['effective_plan_name']}，{availability}。"
+            if re.search(r'报告.{0,8}(?:剩|额度|次数|几次|几份)', user_message):
+                reply += f"本期详细报告已用 {data['reports_used']} 次，剩余 {data['reports_remaining']} 次。"
+            return reply
+        asks_quota = re.search(r'(?:详细报告|报告).{0,8}(?:剩|几次|几份|额度)', user_message)
+        asks_other = re.search(r'套餐|权益|周期|到期|重置|清零|家庭账本|月度汇总|功能|价格', user_message)
+        if asks_quota and not asks_other and data['period_status'] == 'active':
+            return f"本期详细报告已用 {data['reports_used']} 次，剩余 {data['reports_remaining']} 次。"
         return entitlement_reply(data)
     if name == 'get_membership':
         return f"你的自动续费{'开启' if data['auto_renew'] else '关闭'}，会员费为 {data['fee_fen']/100:g} 元/周期。"
     if name == 'list_charges':
-        statuses = {'paid':'已支付', 'refunded':'已退款'}
-        return (f"查到了，你的账户有 {len(data['charges'])} 笔会员扣费：\n" if data['charges'] else '') + ('\n'.join(
-            f"- **{row['charge_id']}**：{row['amount_fen']/100:g} 元，{readable_time(row['charged_at'])}，{statuses.get(row['status'], row['status'])}。"
-            for row in data['charges']) or '暂无扣费记录。')
+        statuses = {'paid': '已支付', 'refunded': '已退款'}
+        targets = charge_detail_targets(user_message)
+        if targets and not re.search(r'全部|所有|一共|总共|几笔|顺便查扣费|扣费列表', user_message):
+            charges = {row['charge_id']: row for row in data['charges']}
+            lines = []
+            for target in targets:
+                row = charges.get(target)
+                if row is None:
+                    lines.append(f'当前账户没有查到 {target} 这笔扣费。')
+                    continue
+                status = statuses.get(row['status'], row['status'])
+                line = f"{target} 扣了 {row['amount_fen']/100:g} 元，状态为{status}。"
+                if row['status'] == 'paid' and re.search(r'退|到账', user_message):
+                    line += '这笔扣费还没有显示为已退款。'
+                lines.append(line)
+            return '\n'.join(lines)
+        return (f"查到 {len(data['charges'])} 笔会员扣费。\n\n" + '\n'.join(
+            f"- {row['charge_id']}：{row['amount_fen']/100:g} 元，时间 {readable_time(row['charged_at'])}，{statuses.get(row['status'], row['status'])}。"
+            for row in data['charges']) if data['charges'] else '暂无扣费记录。')
     reply = '套餐比较：\n' + '\n'.join(
         f"- {plan['name']}：{plan['fee_fen']/100:g} 元/会员周期，详细报告 {plan['report_quota']} 次/周期；权益：{'、'.join(plan['features'])}。"
         for plan in data['plans'])
@@ -290,6 +327,23 @@ def query_reply(call, message='', saved_details=False):
     return reply
 
 
+def confirmation_reply(result):
+    if result.get('ok'):
+        data = result.get('data') or {}
+        if data.get('ticket_id') and data.get('status') == 'open':
+            return f"已创建人工核查工单，目前等待处理。\n\n工单编号：{data['ticket_id']}。"
+        if data.get('refund_id') and data.get('status') == 'submitted':
+            return f"退款申请已提交，尚未到账。\n\n申请编号：{data['refund_id']}。"
+    return result['message']
+
+
+def charge_time(value):
+    try:
+        return datetime.fromisoformat(value).strftime('%Y-%m-%d %H:%M')
+    except (TypeError, ValueError):
+        return value
+
+
 SCOPE_LIMITS = {
     'renew_membership': '当前系统不能实际续期或恢复付费会员，也不会直接扣费开通；用户同意不代表已经恢复，当前权益以查询结果为准。',
     'opening_source': '现有会员和扣费记录未提供开通设备、开通来源或操作方式，无法据此核实；可整理已知记录与待核查事项，经确认后创建模拟人工工单。',
@@ -298,7 +352,7 @@ SCOPE_LIMITS = {
     'change_plan': '本系统暂不支持实际升级或降级套餐，只能查询和解释权益；如需平台人工核查，可提出工单申请并确认。',
     'external_business': '无法办理外部银行或贷款业务（包括还款、结清、开户、转账）；请通过相关机构官方应用或官网联系官方客服，本平台不能代为办理或转交。',
     'financial_advice': '不提供具体投资或保险产品推荐；请咨询具备相应资格的专业人员或相关机构官方客服。',
-    'monthly_summary_data': '账本通基础版支持月度收支汇总，且不占用详细分析报告额度。但当前教学模拟数据库没有个人记账流水，无法查询或计算你的实际月度收入、支出及汇总；不能用会员扣费明细代替收支汇总。若需核查平台的汇总功能，可申请人工核查工单，经确认后创建。',
+    'monthly_summary_data': '账本通基础版支持月度收支汇总，且不占用详细分析报告额度。但这个模拟账户没有个人记账流水，我没法计算你的实际收支。不能用会员扣费代替个人支出。',
 }
 
 

@@ -11,6 +11,7 @@ from app import web_support
 from app.agent import CustomerServiceAgent
 from app.db import PROJECT_ROOT, get_connection
 from app.llm import ModelError
+from test_service_decisions import DecisionClient
 
 
 class FakeClient:
@@ -155,6 +156,18 @@ class WebTests(unittest.TestCase):
         self.app.selectbox(key='history_selector_U001_'+first_id).select(second_id).run()
         self.assertEqual(self.app.session_state['service_session']['session_id'],second_id)
         self.assertEqual(len(self.app.exception),0)
+    def test_ticket_card_renders_topic_once_without_internal_data(self):
+        self.start()
+        self.client = DecisionClient('handoff', charge_id='C002')
+        self.app.chat_input[0].set_value('请建工单核查 C002 的会员扣费').run()
+        self.assertEqual(len(self.app.exception), 0)
+        turn = self.app.session_state["turns"][-1]["content"]
+        self.assertEqual(turn, '请核对下方卡片，再决定是否办理。')
+        texts = "\n".join(node.value for node in self.app.markdown)
+        self.assertEqual(texts.count('会员扣费核查：请建工单核查 C002 的会员扣费'), 1)
+        self.assertNotIn('amount_fen', texts)
+        self.assertNotIn('类别：billing', texts)
+        self.assertEqual(self.scalar("SELECT COUNT(*) FROM audit_events"), 0)
 
     def test_confirm_changes_database_and_account_panel(self):
         self.start()

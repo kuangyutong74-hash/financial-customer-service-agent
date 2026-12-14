@@ -67,7 +67,8 @@ class DialogueBoundaryTests(unittest.TestCase):
         call['result']['data']={'ticket_id':'T002','summary':'核查扣费原因','status':'processing'}
         reply=query_reply(call,'查工单进度')
         self.assertIn('尚未确认问题已解决',reply)
-        self.assertIn('核查扣费原因',reply)
+        self.assertNotIn('核查扣费原因',reply)
+        self.assertIn('核查扣费原因', query_reply(call, '查工单核查事项和进度'))
         self.assertNotIn('到账',reply)
 
     def test_u002_can_query_refund_using_charge_without_refund_id(self):

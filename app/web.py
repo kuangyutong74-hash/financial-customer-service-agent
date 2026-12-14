@@ -64,9 +64,27 @@ a {text-underline-offset:3px;}
 </style>"""
 
 
+def confirmation_card_text(pending):
+    if pending["tool"] == "create_ticket":
+        category = {
+            "billing": "会员扣费核查", "refund": "退款核查", "technical": "技术核查",
+            "other": "人工核查",
+        }.get(pending["arguments"]["category"], "人工核查")
+        topic = pending["arguments"]["summary"].strip().rstrip("。！？")
+        return f"{category}：{topic}。确认后创建工单，等待人工处理。"
+    return pending["summary"]
+
+
 def add_result(result):
+    content = result["reply"]
+    if result.get("ui_action"):
+        pending = result["state"]["pending_operation"]
+        if pending:
+            confirmation = "请确认办理内容：" + pending["summary"]
+            content = content.replace(confirmation, "", 1).strip()
+            content = "\n\n".join(filter(None, [content, "请核对下方卡片，再决定是否办理。"]))
     st.session_state["turns"].append({
-        "role": "assistant", "content": result["reply"],
+        "role": "assistant", "content": content,
         "policy_refs": result["policy_refs"],
     })
 
@@ -227,7 +245,7 @@ def main():
         if pending:
             with st.container(border=True):
                 st.markdown("#### 请核对办理内容")
-                st.write(pending["summary"])
+                st.write(confirmation_card_text(pending))
                 expires = datetime.fromisoformat(pending["expires_at"])
                 st.caption("确认有效至 " + expires.strftime("%H:%M:%S") + "。发送新消息会使这次确认失效。")
                 confirm_column, cancel_column = st.columns(2)

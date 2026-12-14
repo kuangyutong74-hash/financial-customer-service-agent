@@ -96,7 +96,7 @@ def normalize_record_query(name, arguments):
 
 def summary_consultation(message):
     return bool(re.search(r'收支|汇总|每月|每个月|月度', message) and
-                re.search(r'支持|收费|免费|付费|占用|消耗|扣.{0,8}(?:次数|额度)|够用|套餐|续费|续订|还能.{0,5}看|还能.{0,5}用|也不行|不能看|用不了|需要.{0,5}会员|要.{0,4}会员|要.{0,3}付费', message))
+                re.search(r'基础版|会不会占|是否占|支持|收费|免费|付费|占用|消耗|扣.{0,8}(?:次数|额度)|够用|套餐|续费|续订|还能.{0,5}看|还能.{0,5}用|也不行|不能看|用不了|需要.{0,5}会员|要.{0,4}会员|要.{0,3}付费', message))
 
 
 def record_queries(message):
@@ -149,6 +149,13 @@ def requests_membership_charges(message):
     return bool(re.search(r'(?:会员|续费|套餐|平台).{0,6}(?:扣费|收费|费用|账单)|扣.{0,3}会员费|(?:扣费|会员费).{0,8}(?:记录|明细|查)', message))
 
 
+def charge_detail_targets(message):
+    targets = re.findall(r'(?<![A-Za-z0-9_-])C\d+(?![A-Za-z0-9_-])', message)
+    if re.search(r'核对|查|多少|金额|已.{0,3}退|退了|退款状态', message):
+        return list(dict.fromkeys(targets))
+    return []
+
+
 def explicit_account_queries(message):
     """只补齐当前文本明确的只读请求，不推断办理、假设或历史诉求。"""
     tasks = []
@@ -198,7 +205,7 @@ def query_coverage(plan, calls):
 def renewal_rule_question(message):
     """识别询问取消续费影响；不把单纯办理或查开关当成规则解释。"""
     return bool(re.search(r'取消|关闭|停止|停掉', message) and '续费' in message and
-                re.search(r'影响|权益|退还|退钱|退费|退.*钱|会|是不是', message))
+                re.search(r'影响|权益|退还|退钱|退费|退.*钱|会不会|是不是|还能|能不能', message))
 
 
 def refund_eligibility_question(message):

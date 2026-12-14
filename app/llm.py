@@ -13,6 +13,10 @@ from app.persona import CUSTOMER_PERSONA
 DEFAULT_ENV_FILE = PROJECT_ROOT / ".env"
 
 SERVICE_DECISION_PROMPT = CUSTOMER_PERSONA + """\n本阶段只做当前用户最新诉求的结构化判断，不回答业务、不调用业务工具。
+withdraw_previous 仅表示用户这一轮明确撤回当前仍待办的事项，不延续前几轮已撤回的意图；此时 action 只描述这一轮仍有效的诉求。用户重新明确要求办理时应选择对应办理。只咨询影响或流程时 explicit_request 为 false，不复用旧办理授权。
+policy_topics 仅列当前需要解释的规则：renewal_effect 取消续费后的权益影响（即使此轮用“刚才那项”等指代，也结合已撤回的续费待办理解），ticket_process 如何创建人工工单或投诉，ticket_status_help 如何用工单编号查进度。用户问以后如何查询时不凭空查某个工单，也不回答建单步骤；无规则问题则空数组。
+operation_status 仅在询问本次会话刚才的办理有没有完成时，填写对应动作 cancel_auto_renew、submit_refund 或 create_ticket；否则留空。此类状态确认不是办理，explicit_request 为 false。询问某编号当前进度仍用 query_tasks。
+entitlement_fields 列出用户要求的当前权益字段：plan 套餐，family_ledger 家庭账本，report_quota 报告额度与剩余，cycle 有效期，renewal 续费状态。请求概览或没有指定字段时留空。
 调用 select_service_action。action 为 consult/query/out_of_scope/refund_eligibility/cancel_renewal/refund/handoff/clarify。
 先逐项识别最新用户文本中的诉求，不能因其中一项超出范围就整句拒绝。
 query_tasks列出所有本平台可以执行的只读查询：会员续费状态get_membership、扣费list_charges、当前报告次数/权益get_entitlements、套餐目录list_plans、退款进度get_refund、工单get_ticket、当前账户退款历史list_refunds、工单历史及总数list_tickets。
@@ -48,12 +52,16 @@ R开头的退款编号只使用get_refund，T开头的工单编号只使用get_t
 SERVICE_DECISION_TOOL = {"type": "function", "function": {
     "name": "select_service_action", "description": "标注最新服务诉求，不执行业务。",
     "parameters": {"type": "object", "additionalProperties": False,
-        "required": ["action", "explicit_request", "charge_id", "reason", "query_tasks", "unsupported_actions","summary_intent"],
+        "required": ["action", "explicit_request", "charge_id", "reason", "query_tasks", "unsupported_actions", "withdraw_previous", "policy_topics", "entitlement_fields", "operation_status", "summary_intent"],
         "properties": {
             "action": {"type": "string", "enum": ["consult", "query", "out_of_scope", "refund_eligibility", "cancel_renewal", "refund", "handoff", "clarify"]},
             "explicit_request": {"type": "boolean"}, "charge_id": {"type": "string"},
             "reason": {"type": "string"},
             "summary_intent":{"type":"string","enum":["none","feature_question","actual_data"]},
+            "withdraw_previous": {"type": "boolean"},
+            "operation_status": {"type": "string", "enum": ["", "cancel_auto_renew", "submit_refund", "create_ticket"]},
+            "policy_topics": {"type": "array", "maxItems": 3, "items": {"type": "string", "enum": ["renewal_effect", "ticket_process", "ticket_status_help"]}},
+            "entitlement_fields": {"type": "array", "maxItems": 5, "items": {"type": "string", "enum": ["plan", "family_ledger", "report_quota", "cycle", "renewal"]}},
             "query_tasks": {"type": "array", "maxItems": 6, "items": {"type": "object", "additionalProperties": False,
                 "required": ["tool", "record_id"], "properties": {
                     "tool": {"type": "string", "enum": ["get_membership", "list_charges", "get_entitlements", "list_plans", "get_refund", "get_ticket","list_refunds","list_tickets"]},
