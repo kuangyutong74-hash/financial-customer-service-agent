@@ -38,9 +38,18 @@ h3 {font-size:1.12rem !important; font-weight:650 !important; padding-top:0 !imp
 [data-testid="stMarkdownContainer"] p {line-height:1.75; overflow-wrap:anywhere;}
 [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {color:var(--service-muted);}
 .st-key-conversation_panel, .st-key-account_panel, .st-key-service_records {background:#fff; border:1px solid var(--service-line); border-radius:14px; padding:1.25rem;}
-.st-key-chat_history {scrollbar-width:thin; scrollbar-color:#a9bfb3 transparent;}
+.st-key-chat_history {scrollbar-width:thin; scrollbar-color:#a9bfb3 transparent; overscroll-behavior-y:contain;}
+@media(min-width:901px) {
+    [data-testid="stColumn"]:has(.st-key-account_panel) {
+        position:sticky; top:4rem; align-self:flex-start;
+        max-height:calc(100dvh - 5rem); overflow-y:auto; overscroll-behavior-y:contain;
+    }
+}
 [data-testid="stChatMessage"] {background:#f4f7f5; border-radius:12px; padding:1rem;}
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {background:#eaf3ee;}
+[class*="st-key-user_turn_"] [data-testid="stChatMessage"] {
+    background:#eaf3ee; width:fit-content; max-width:88%; margin-inline-start:auto; flex-direction:row-reverse;
+}
+[data-testid="stChatMessageContent"] {min-width:0;}
 [data-testid="stMetricValue"] {font-size:1.55rem; font-variant-numeric:tabular-nums;}
 [data-testid="stButton"] button {min-height:44px; border-radius:8px; border-color:var(--service-line); transition:background-color .16s ease-out;}
 [data-testid="stButton"] button:hover {border-color:var(--service-green);}
@@ -204,8 +213,8 @@ def main():
     with conversation, st.container(border=False, key="conversation_panel"):
         st.subheader("与客服对话", anchor=False)
         st.caption("咨询、查询和办理都可以从这里开始。")
-        # 有对话时随记录展开，避免内部滚动截断多轮上下文；首页保留适当留白。
-        with st.container(height="content" if st.session_state["turns"] else 430, border=False, key="chat_history"):
+        # 固定高度启用 Streamlit 聊天容器的自动滚动。
+        with st.container(height=430, border=False, key="chat_history"):
             if not st.session_state["turns"]:
                 st.markdown('''<div class="welcome"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M39 22c0 9-7 15-16 15h-6l-8 6v-12a16 16 0 0 1-3-9C6 13 13 7 23 7s16 6 16 15Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 19h14m-14 7h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><h2>今天有什么可以帮你？</h2><p>可以先问规则、查记录，再决定是否办理。</p></div>''', unsafe_allow_html=True)
                 first, second = st.columns(2)
@@ -218,53 +227,59 @@ def main():
                 for index, (column, label, prompt, icon) in enumerate(suggestions):
                     if column.button(label, key=f"suggestion_{index}", icon=icon, use_container_width=True):
                         quick_message = prompt
-            for turn in st.session_state["turns"]:
-                with st.chat_message(turn["role"], avatar=":material/support_agent:" if turn["role"] == "assistant" else ":material/person:"):
-                    # 模型内容使用 Markdown，不作为 HTML 执行。
-                    st.markdown(customer_text(turn["content"]) if turn['role']=='assistant' else turn['content'])
+            for index, turn in enumerate(st.session_state["turns"]):
+                role = turn["role"]
+                if role == "user":
+                    with st.container(key=f"user_turn_{index}"):
+                        with st.chat_message(role, avatar=":material/person:"):
+                            st.markdown(turn["content"])
+                else:
+                    with st.chat_message(role, avatar=":material/support_agent:"):
+                        st.markdown(customer_text(turn["content"]))
 
-        summary = session.get('resolution_summary')
-        if summary:
-            with st.expander('处理与交接摘要', expanded=False):
-                st.write('无法继续的原因：' + summary['reason'])
-                st.write('已知信息：')
-                for item in summary['known_facts']:
-                    st.write('• ' + item)
-                st.write('待办事项：')
-                for item in summary['pending_items']:
-                    st.write('• ' + item)
-                st.info(summary['next_step'])
-                st.caption('摘要不代表已建工单或人工已接单；申请平台工单仍须确认。')
-        pending = session["pending_operation"]
-        if pending:
-            validation = check_confirmation(session, pending["confirmation_id"], db_path)
-            if not validation["ok"]:
-                session["pending_operation"] = None
-                st.warning("待确认操作已过期或失效，请重新提出办理请求。")
-                pending = None
-        if pending:
-            with st.container(border=True):
-                st.markdown("#### 请核对办理内容")
-                st.write(confirmation_card_text(pending))
-                expires = datetime.fromisoformat(pending["expires_at"])
-                st.caption("确认有效至 " + expires.strftime("%H:%M:%S") + "。发送新消息会使这次确认失效。")
-                confirm_column, cancel_column = st.columns(2)
-                if confirm_column.button("确认办理", type="primary", use_container_width=True, key="confirm_operation"):
-                    with st.spinner("正在核验并办理，请稍候…"):
-                        result = agent.confirm(session, pending["confirmation_id"])
-                    add_result(result)
-                    persist_current(db_path)
-                    st.rerun()
-                if cancel_column.button("取消", use_container_width=True, key="cancel_operation"):
-                    add_result(agent.cancel(session, pending['confirmation_id']))
-                    persist_current(db_path)
-                    st.rerun()
+            summary = session.get('resolution_summary')
+            if summary:
+                with st.expander('处理与交接摘要', expanded=False):
+                    st.write('无法继续的原因：' + summary['reason'])
+                    st.write('已知信息：')
+                    for item in summary['known_facts']:
+                        st.write('• ' + item)
+                    st.write('待办事项：')
+                    for item in summary['pending_items']:
+                        st.write('• ' + item)
+                    st.info(summary['next_step'])
+                    st.caption('摘要不代表已建工单或人工已接单；申请平台工单仍须确认。')
+            pending = session["pending_operation"]
+            if pending:
+                validation = check_confirmation(session, pending["confirmation_id"], db_path)
+                if not validation["ok"]:
+                    session["pending_operation"] = None
+                    st.warning("待确认操作已过期或失效，请重新提出办理请求。")
+                    pending = None
+            if pending:
+                with st.container(border=True):
+                    st.markdown("#### 请核对办理内容")
+                    st.write(confirmation_card_text(pending))
+                    expires = datetime.fromisoformat(pending["expires_at"])
+                    st.caption("确认有效至 " + expires.strftime("%H:%M:%S") + "。发送新消息会使这次确认失效。")
+                    confirm_column, cancel_column = st.columns(2)
+                    if confirm_column.button("确认办理", type="primary", use_container_width=True, key="confirm_operation"):
+                        with st.spinner("正在核验并办理，请稍候…"):
+                            result = agent.confirm(session, pending["confirmation_id"])
+                        add_result(result)
+                        persist_current(db_path)
+                        st.rerun()
+                    if cancel_column.button("取消", use_container_width=True, key="cancel_operation"):
+                        add_result(agent.cancel(session, pending['confirmation_id']))
+                        persist_current(db_path)
+                        st.rerun()
 
+        response_status = st.empty()
         message = st.chat_input("请描述您的问题，按 Enter 发送", max_chars=3000, key="customer_message_"+session['session_id'])
         message = message or quick_message
         if message:
             st.session_state["turns"].append({"role": "user", "content": message})
-            with st.spinner("客服正在查询和整理信息，请稍候…"):
+            with response_status.container(), st.spinner("客服正在查询和整理信息，请稍候…"):
                 try:
                     result = agent.respond(session, message)
                     add_result(result)
