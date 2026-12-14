@@ -5,6 +5,17 @@ from app.query_guards import refund_question_targets
 from app.service_replies import readable_time
 
 
+def requests_handoff_draft(message):
+    """识别明确的整理指令和承接准备；只负责进入提取，不授予提交权限。"""
+    if re.search(r'不要整理|不用整理|无需整理|别整理|不必整理|[“”「」"]', message):
+        return False
+    preview = (re.search(r'人工|交接|工单|已知信息|待查事项|待核查事项|核查信息', message)
+               and re.search(r'给我看看|先.{0,15}(?:看|整理)|暂时别提交|暂不提交|整理.{0,15}(?:信息|事项)', message))
+    prepare_previous = (re.search(r'刚才|之前|上述|先前', message)
+                        and re.search(r'准备.{0,12}(?:核查申请|工单|人工核查申请)', message))
+    return bool(preview or prepare_previous)
+
+
 def positive_ids(text):
     result=[]
     for match in re.finditer(r'(?<![A-Za-z0-9_-])C\d+(?![A-Za-z0-9_-])',text):

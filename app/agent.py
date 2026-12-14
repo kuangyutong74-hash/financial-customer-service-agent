@@ -31,7 +31,7 @@ from app.query_guards import account_history_queries
 from app.query_guards import explicit_summary_data, summary_limitation_followup
 from app.account_records import list_account_records, list_reference
 from app.persona import CUSTOMER_PERSONA, SERVICE_CAPABILITIES
-from app.handoff_draft import validate_draft, render_draft, positive_ids, clock_targets, charge_summary
+from app.handoff_draft import validate_draft, render_draft, positive_ids, clock_targets, charge_summary, requests_handoff_draft
 
 
 PROMPT_VERSION = "customer-service-v19-sourced-handoff-draft"
@@ -976,7 +976,7 @@ class CustomerServiceAgent:
         # 暂停的是话题，不是草稿的可达性；返回旧话题不应要求重说“人工/工单”。
         # 提取阶段会把真正的新话题交还正常路由，不会自动提交业务。
         if not handoff_record_question(message) and (((session.get('handoff_draft') or session.get('handoff_draft_active')) and hasattr(self.client,'draft_handoff')) or
-                (re.search(r'人工|交接|工单',message) and re.search(r'给我看看|先.{0,15}(?:看|整理)|暂时别提交|暂不提交',message))):
+                requests_handoff_draft(message)):
             draft_result=self._handoff_draft_turn(session,calls,refs,metadata,started)
             if draft_result is not None:
                 return draft_result
