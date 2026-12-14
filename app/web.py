@@ -36,9 +36,27 @@ h1 {font-weight:650 !important;}
 </style>"""
 
 
+def confirmation_card_text(pending):
+    if pending["tool"] == "create_ticket":
+        category = {
+            "billing": "会员扣费核查", "refund": "退款核查", "technical": "技术核查",
+            "other": "人工核查",
+        }.get(pending["arguments"]["category"], "人工核查")
+        topic = pending["arguments"]["summary"].strip().rstrip("。！？")
+        return f"{category}：{topic}。确认后创建工单，等待人工处理。"
+    return pending["summary"]
+
+
 def add_result(result):
+    content = result["reply"]
+    if result.get("ui_action"):
+        pending = result["state"]["pending_operation"]
+        if pending:
+            confirmation = "请确认办理内容：" + pending["summary"]
+            content = content.replace(confirmation, "", 1).strip()
+            content = "\n\n".join(filter(None, [content, "请核对下方卡片，再决定是否办理。"]))
     st.session_state["turns"].append({
-        "role": "assistant", "content": result["reply"],
+        "role": "assistant", "content": content,
         "policy_refs": result["policy_refs"],
     })
 
@@ -102,13 +120,20 @@ def main():
         for turn in st.session_state["turns"]:
             with st.chat_message(turn["role"]):
                 # 模型内容使用 Markdown，不作为 HTML 执行。
-                st.markdown(turn["content"])
-                if turn.get("policy_refs"):
-                    st.caption("本轮检索依据：" + "、".join(turn["policy_refs"]))
+                policy_refs = turn.get("policy_refs", [])
+                content = turn["content"]
+                if turn["role"] == "assistant":
+                    content = content.partition("\n\n处理说明与交接摘要（")[0]
+                for policy_id in policy_refs:
+                    content = content.replace(f"[{policy_id}]", "")
+                content = "\n".join(line for line in content.split("\n") if line.strip() != "依据：")
+                st.markdown(content)
+                if policy_refs:
+                    st.caption("本轮检索依据：" + "、".join(policy_refs))
 
         summary = session.get('resolution_summary')
         if summary:
-            with st.expander('处理与交接摘要', expanded=True):
+            with st.expander('处理与交接摘要'):
                 st.write('无法继续的原因：' + summary['reason'])
                 st.write('已知信息：')
                 for item in summary['known_facts']:
@@ -128,7 +153,7 @@ def main():
         if pending:
             with st.container(border=True):
                 st.markdown("#### 请核对办理内容")
-                st.write(pending["summary"])
+                st.write(confirmation_card_text(pending))
                 expires = datetime.fromisoformat(pending["expires_at"])
                 st.caption("确认有效至 " + expires.strftime("%H:%M:%S") + "。发送新消息会使这次确认失效。")
                 confirm_column, cancel_column = st.columns(2)

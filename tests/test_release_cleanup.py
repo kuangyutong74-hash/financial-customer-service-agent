@@ -46,3 +46,24 @@ class ReleaseCleanupTests(unittest.TestCase):
         client = PlannedClient([{'tool': 'get_ticket', 'record_id': ''}], [])
         result = self.agent(client).respond(self.session, '我的工单查到哪了？')
         self.assertEqual(result['reply'].count('请提供或确认要查询的工单编号'), 1)
+
+
+    def test_charge_question_does_not_replay_old_ticket_or_treat_charge_as_refund_id(self):
+        client = PlannedClient([
+            {'tool': 'get_ticket', 'record_id': 'T991'},
+            {'tool': 'get_refund', 'record_id': 'C002'},
+        ], [])
+        result = self.agent(client).respond(self.session, '核对一下 C002 扣了多少钱，这笔钱已经退了吗？')
+        self.assertIn('C002 扣了 29 元', result['reply'])
+        self.assertNotIn('C001', result['reply'])
+        tools = [call['request']['tool'] for call in result['tool_calls'] if 'request' in call]
+        self.assertIn('list_charges', tools)
+        self.assertNotIn('get_ticket', tools)
+        self.assertNotIn('get_refund', tools)
+
+    def test_basic_feature_question_recovers_from_data_misclassification(self):
+        client = PlannedClient([], ['monthly_summary_data'])
+        result = self.agent(client).respond(self.session, '基础版能看每月收支汇总吗？会不会占详细报告次数？')
+        self.assertIn('不占用详细报告次数', result['reply'])
+        self.assertNotIn('套餐比较', result['reply'])
+        self.assertNotIn('没有个人记账流水', result['reply'])
