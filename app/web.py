@@ -29,7 +29,7 @@ CSS = """<style>
 html, body, [data-testid="stApp"] {font-family:'Segoe UI','Microsoft YaHei',sans-serif; color:var(--service-ink);}
 h1, h2, h3, p, label, input, textarea, button {font-family:'Segoe UI','Microsoft YaHei UI','Microsoft YaHei',sans-serif !important;}
 [data-testid="stAppViewContainer"] {background:var(--service-canvas);}
-[data-testid="stMainBlockContainer"] {max-width:1320px; padding:2.5rem 2rem 3rem;}
+[data-testid="stMainBlockContainer"] {max-width:1680px; padding:2rem 1.5rem 3rem;}
 [data-testid="stSidebar"] {background:#fff; border-right:1px solid var(--service-line);}
 [data-testid="stSidebar"] > div:first-child {padding-top:1.5rem;}
 [data-testid="stSidebar"] h2 {font-size:1.5rem; padding-top:0;}
@@ -38,7 +38,7 @@ h3 {font-size:1.12rem !important; font-weight:650 !important; padding-top:0 !imp
 [data-testid="stMarkdownContainer"] p {line-height:1.75; overflow-wrap:anywhere;}
 [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {color:var(--service-muted);}
 .st-key-conversation_panel, .st-key-account_panel, .st-key-service_records {background:#fff; border:1px solid var(--service-line); border-radius:14px; padding:1.25rem;}
-.st-key-chat_history {scrollbar-width:thin; scrollbar-color:#a9bfb3 transparent; overscroll-behavior-y:contain;}
+.st-key-chat_history {min-width:0;}
 @media(min-width:901px) {
     [data-testid="stColumn"]:has(.st-key-account_sidebar) {
         position:sticky; top:4rem; align-self:flex-start;
@@ -49,7 +49,7 @@ h3 {font-size:1.12rem !important; font-weight:650 !important; padding-top:0 !imp
 [class*="st-key-user_turn_"] [data-testid="stChatMessage"] {
     background:#eaf3ee; width:fit-content; max-width:88%; margin-inline-start:auto; flex-direction:row-reverse;
 }
-[data-testid="stChatMessageContent"] {min-width:0;}
+[data-testid="stChatMessageContent"] {min-width:0; flex:1; overflow-wrap:anywhere;}
 [data-testid="stMetricValue"] {font-size:1.55rem; font-variant-numeric:tabular-nums;}
 [data-testid="stButton"] button {min-height:44px; border-radius:8px; border-color:var(--service-line); transition:background-color .16s ease-out;}
 [data-testid="stButton"] button:hover {border-color:var(--service-green);}
@@ -208,13 +208,13 @@ def main():
                 st.caption(f"详细报告 {plan['report_quota']} 次/周期 · " + "、".join(plan['features']))
             st.caption("基础版月度汇总不占详细报告额度。本系统不直接生成报告、记账或变更套餐。")
 
-    conversation, account = st.columns([2.15, 1], gap="medium")
+    conversation, account = st.columns([3, 1], gap="medium")
     quick_message = None
     with conversation, st.container(border=False, key="conversation_panel"):
         st.subheader("与客服对话", anchor=False)
         st.caption("咨询、查询和办理都可以从这里开始。")
-        # 固定高度启用 Streamlit 聊天容器的自动滚动。
-        with st.container(height=430, border=False, key="chat_history"):
+        # 有内容时随消息自然展开，避免长回复与确认卡困在局部滚动框中。
+        with st.container(height="content" if st.session_state["turns"] else 430, border=False, key="chat_history"):
             if not st.session_state["turns"]:
                 st.markdown('''<div class="welcome"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M39 22c0 9-7 15-16 15h-6l-8 6v-12a16 16 0 0 1-3-9C6 13 13 7 23 7s16 6 16 15Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 19h14m-14 7h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><h2>今天有什么可以帮你？</h2><p>可以先问规则、查记录，再决定是否办理。</p></div>''', unsafe_allow_html=True)
                 first, second = st.columns(2)

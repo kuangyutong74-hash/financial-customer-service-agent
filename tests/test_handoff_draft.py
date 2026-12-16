@@ -21,6 +21,65 @@ class HandoffDraftTests(unittest.TestCase):
     def raw(self):
         return {'turn_kind':'preview','target_basis':'clock_time','target_quote':self.issue,'issue_quote':self.issue,'outcome_quote':''}
 
+    def test_preview_without_handoff_keyword_preserves_issue_through_confirmation(self):
+        issue = '我对 C003 的会员扣费有异议，不记得自己开通过。先整理已知信息和待查事项，别提交。'
+        prepare = '请把刚才整理的内容准备成人工核查申请，我确认后再提交。'
+        class Client(PlannedClient):
+            def __init__(self):
+                super().__init__([], [])
+                self.decision.update(action='handoff', explicit_request=True, charge_id='C003')
+                self.extractions = []
+            def draft_handoff(self, evidence):
+                self.extractions.append(evidence['user_messages'][-1])
+                return {'draft': {'turn_kind': 'prepare_request' if evidence['user_messages'][-1] == prepare else 'preview',
+                                 'target_basis': 'explicit_id', 'target_quote': 'C003',
+                                 'issue_quote': '不记得自己开通过', 'outcome_quote': ''}}
+            def review_preparation(self, messages, action):
+                return {'mode': 'request'}
+        client = Client()
+        session = create_session('U002')
+        agent = self.agent(client)
+        preview = agent.respond(session, issue)
+        self.assertEqual([issue], client.extractions)
+        self.assertIsNone(preview['ui_action'])
+        self.assertIn('你的反馈（尚未核实）', preview['reply'])
+        self.assertIn('C003', preview['reply'])
+        prepared = agent.respond(session, prepare)
+        self.assertIsNotNone(prepared['ui_action'])
+        self.assertIn('不记得自己开通过', prepared['ui_action']['summary'])
+        self.assertIn('C003', prepared['ui_action']['summary'])
+        self.assertNotIn(prepare, session['pending_operation']['arguments']['summary'])
+        conn = get_connection(self.db)
+        try:
+            self.assertEqual(0, conn.execute('SELECT COUNT(*) FROM tickets WHERE user_id=?', ('U002',)).fetchone()[0])
+        finally:
+            conn.close()
+        agent.confirm(session, prepared['ui_action']['confirmation_id'])
+        conn = get_connection(self.db)
+        try:
+            row = conn.execute('SELECT * FROM tickets WHERE user_id=?', ('U002',)).fetchone()
+            self.assertIn('C003', row['summary'])
+            self.assertIn('不记得自己开通过', row['summary'])
+            self.assertIn('C003', row['known_facts'])
+            self.assertIn('不记得自己开通过', row['pending_items'])
+        finally:
+            conn.close()
+
+    def test_referential_prepare_recovers_when_previous_turn_has_no_draft(self):
+        issue = '我对 C003 的会员扣费有异议，不记得自己开通过。'
+        class Client(PlannedClient):
+            def __init__(self):
+                super().__init__([], [])
+                self.decision.update(action='handoff', explicit_request=True, charge_id='C003')
+            def draft_handoff(self, evidence):
+                return {'draft': {'turn_kind':'prepare_request', 'target_basis':'explicit_id',
+                                 'target_quote':'C003', 'issue_quote':issue, 'outcome_quote':''}}
+        session = create_session('U002')
+        session['messages'] = [{'role':'user', 'content':issue}]
+        prepared = self.agent(Client()).respond(session, '请把刚才整理的内容准备成人工核查申请，我确认后再提交。')
+        self.assertIsNotNone(prepared['ui_action'])
+        self.assertIn('不记得自己开通过', session['pending_operation']['arguments']['summary'])
+
     def test_fresh_conversation_checks_explicit_charge_before_preparing(self):
         issue='我对 C001 这笔扣费有异议，不记得自己开通过，请先整理人工核查信息'
         class Client(PlannedClient):
