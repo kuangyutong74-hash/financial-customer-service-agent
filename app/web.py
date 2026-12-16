@@ -40,7 +40,7 @@ h3 {font-size:1.12rem !important; font-weight:650 !important; padding-top:0 !imp
 .st-key-conversation_panel, .st-key-account_panel, .st-key-service_records {background:#fff; border:1px solid var(--service-line); border-radius:14px; padding:1.25rem;}
 .st-key-chat_history {scrollbar-width:thin; scrollbar-color:#a9bfb3 transparent; overscroll-behavior-y:contain;}
 @media(min-width:901px) {
-    [data-testid="stColumn"]:has(.st-key-account_panel) {
+    [data-testid="stColumn"]:has(.st-key-account_sidebar) {
         position:sticky; top:4rem; align-self:flex-start;
         max-height:calc(100dvh - 5rem); overflow-y:auto; overscroll-behavior-y:contain;
     }
@@ -67,7 +67,7 @@ h3 {font-size:1.12rem !important; font-weight:650 !important; padding-top:0 !imp
 ::selection {background:#cde6d8; color:#163e2d;}
 textarea {caret-color:var(--service-green);}
 a {text-underline-offset:3px;}
-@media(max-width:900px) {[data-testid="stMainBlockContainer"] {padding:4.5rem 1rem 2rem;} [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-account_panel) {flex-direction:column;} [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-account_panel) > [data-testid="stColumn"] {width:100% !important; flex:1 1 100% !important;} h1 {font-size:1.5rem !important;}}
+@media(max-width:900px) {[data-testid="stMainBlockContainer"] {padding:4.5rem 1rem 2rem;} [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-account_sidebar) {flex-direction:column;} [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-account_sidebar) > [data-testid="stColumn"] {width:100% !important; flex:1 1 100% !important;} h1 {font-size:1.5rem !important;}}
 @media(max-width:600px) {.welcome {padding:24px 0 16px;} .welcome h2 {font-size:1.25rem;} .st-key-chat_history [data-testid="stHorizontalBlock"], .st-key-account_panel [data-testid="stHorizontalBlock"] {flex-wrap:nowrap;} .st-key-chat_history [data-testid="stColumn"], .st-key-account_panel [data-testid="stColumn"] {min-width:0; width:auto !important; flex:1 1 0 !important;} .st-key-chat_history button p {font-size:14px;}}
 @media(prefers-reduced-motion:reduce) {[data-testid="stButton"] button {transition:none;}}
 </style>"""
@@ -290,7 +290,9 @@ def main():
 
     with account:
         snapshot = web_support.account_snapshot(db_path, actor_id)
-        with st.container(border=False, key="account_panel"):
+        with st.container(border=False, key="account_sidebar"):
+            account_tab, progress_tab = st.tabs(["当前账户", "办理进度"])
+        with account_tab, st.container(border=False, key="account_panel"):
             heading, refresh = st.columns([2, 1], vertical_alignment="center")
             heading.subheader("当前账户", anchor=False)
             if refresh.button("刷新", icon=":material/refresh:", key="refresh_account", use_container_width=True):
@@ -317,7 +319,7 @@ def main():
                 st.caption("关闭续费不退还既有扣费，当期权益继续有效。")
             else:
                 st.info("当前没有会员记录。")
-        with st.container(border=False, key="service_records"):
+        with progress_tab, st.container(border=False, key="service_records"):
             st.subheader("办理进度", anchor=False)
             st.caption("当前账户最近的申请与工单，最多各显示5条。")
             refunds_tab, tickets_tab = st.tabs(["退款申请", "人工工单"])

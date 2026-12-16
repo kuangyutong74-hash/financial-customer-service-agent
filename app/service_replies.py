@@ -2,7 +2,8 @@
 import re
 import json
 from datetime import datetime
-from app.query_guards import refund_progress_question, summary_consultation, charge_detail_targets
+from decimal import Decimal
+from app.query_guards import refund_progress_question, summary_consultation, charge_detail_targets, charge_total_question
 
 
 def readable_time(value):
@@ -83,7 +84,7 @@ def compact_verified_reply(calls, question):
             text+=f" 详细报告当前剩余 {data['reports_remaining']} 次。"
         else:
             text=query_reply(call,question)
-        if name=='get_ticket' and not re.search(r'编号|工单号|主题|状态|进度|详情',question):
+        if name=='get_ticket' and re.search(r'重新说明|从头说|还要.*补充|需要.*重说',question):
             text='不必从头重复工单已记录的内容，它们已保存在模拟工单中可供核查；尚未记录的新信息仍需补充。\n\n'+(text or '')
         if text and text not in parts:
             parts.append(text)
@@ -203,7 +204,7 @@ def query_reply(call, message='', saved_details=False, entitlement_fields=()):
         if not result.get('ok'): return label+'历史暂时查询失败，不能判断数量或状态，请稍后重试。'
         data=result['data'];total=data['total_count']
         lines=[f"当前账户共有 {total} {'笔' if refund else '个'}{label}。"]
-        if total==0: return lines[0]+'这是账户历史查询结果，新对话不会删除已提交的业务记录。'
+        if total==0: return lines[0]
         statuses=({'submitted':'已提交，尚未确认到账','processing':'退款处理中，尚未确认到账','succeeded':'退款成功','rejected':'退款已拒绝'} if refund else {'open':'等待处理，尚未确认人工接单','processing':'工单处理中，尚未确认问题已解决','closed':'已关闭，以处理记录为准'})
         for row in data['items']:
             lines.append('- '+row['refund_id' if refund else 'ticket_id']+'：'+statuses.get(row['status'],'状态需进一步核实')+'；'+('关联扣费 '+row['charge_id'] if refund else '核查事项：'+row['summary'])+'。')
@@ -248,6 +249,8 @@ def query_reply(call, message='', saved_details=False, entitlement_fields=()):
         if not ticket and data.get('charge_id') and re.search(r'对应|关联|哪.{0,3}扣费', message) and not re.search(r'状态|进度|到账|详情|时间',message):
             return f"这笔退款申请 {identifier} 对应的是扣费 {data['charge_id']}。"
         lines = [f"{'工单' if ticket else '退款申请'} {identifier}：{descriptions.get(status, '具体状态需要进一步核实')}。"]
+        if ticket and status == 'open' and re.search(r'接手|接单|受理|只提交', message):
+            lines = ['工单已提交，目前等待处理，尚未确认人工接单。']
         field, label = ('summary', '核查主题') if ticket else ('charge_id', '关联扣费编号')
         show_field = (not ticket or not message or saved_details
                       or re.search(r'主题|事项|核查什么|查什么|查哪|查的什么|查的是哪|最初核查|分别|什么事|详情|详细|所有信息|记录|关联|已知信息|交接内容', message))
@@ -295,6 +298,12 @@ def query_reply(call, message='', saved_details=False, entitlement_fields=()):
     if name == 'list_charges':
         statuses = {'paid': '已支付', 'refunded': '已退款'}
         targets = charge_detail_targets(user_message)
+        if charge_total_question(user_message):
+            requested = [row for row in data['charges'] if not targets or row['charge_id'] in targets]
+            if targets and len(requested) != len(targets):
+                return '当前账户未查到全部指定扣费，无法核对合计。'
+            total = sum(row['amount_fen'] for row in requested)
+            return f'{Decimal(total)/100:f} 元。'
         if targets and not re.search(r'全部|所有|一共|总共|几笔|顺便查扣费|扣费列表', user_message):
             charges = {row['charge_id']: row for row in data['charges']}
             lines = []
@@ -305,7 +314,7 @@ def query_reply(call, message='', saved_details=False, entitlement_fields=()):
                     continue
                 status = statuses.get(row['status'], row['status'])
                 line = f"{target} 扣了 {row['amount_fen']/100:g} 元，状态为{status}。"
-                if row['status'] == 'paid' and re.search(r'退|到账', user_message):
+                if row['status'] == 'paid' and re.search(r'已经退|退了|退过|退款状态|到账', user_message):
                     line += '这笔扣费还没有显示为已退款。'
                 lines.append(line)
             return '\n'.join(lines)

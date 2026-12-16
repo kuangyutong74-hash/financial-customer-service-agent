@@ -133,6 +133,11 @@ def assess_reply(candidate, factual_draft, calls, question=''):
             return reject('unsupported_time')
     numbers = lambda s: {Decimal(x) for x in re.findall(r'\d+(?:\.\d+)?', s)}
     numeric_evidence = factual_draft + json.dumps([c.get('result', {}).get('data') for c in calls], ensure_ascii=False)
+    money = r'(\d+(?:\.\d+)?)\s*元'
+    supported_money = {Decimal(value) for value in re.findall(money, factual_draft)}
+    supported_money.update(Decimal(value)/100 for value in re.findall(r'"[A-Za-z_]*_fen"\s*:\s*(\d+)', numeric_evidence))
+    if {Decimal(value) for value in re.findall(money, candidate)} - supported_money:
+        return reject('unsupported_number')
     numeric_evidence+=' '+ ' '.join(str(Decimal(value)/100) for value in re.findall(r'"[A-Za-z_]*_fen"\s*:\s*(\d+)',numeric_evidence))
     clean_numbers=lambda text: re.sub(UUID_PATTERN,'',HOUR_PATTERN.sub('',TIME_PATTERN.sub('',DATE_PATTERN.sub('',text))))
     if numbers(clean_numbers(candidate)) - numbers(clean_numbers(numeric_evidence)):

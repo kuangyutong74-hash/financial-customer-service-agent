@@ -57,12 +57,37 @@ def opening_source_question(message):
     return bool(re.search(r'开通|订阅',message) and re.search(r'手机|设备|来源|哪.{0,5}(?:开|操作)|操作方式',message))
 
 
+def current_plan_question(message):
+    question = re.sub(
+        r'^\s*(?:退款|工单)(?:先|暂时)(?:不管|不聊|不查|不问)(?:了)?[，,。\s]+',
+        '', message,
+    )
+    return bool(re.fullmatch(
+        r'\s*(?:请问|帮我查一下)?\s*我(?:现在|目前|当前)?是(?:什么|哪种|哪档|哪个)(?:会员|套餐)[？?。！!\s]*',
+        question,
+    ))
+
+
+def deferred_topics(message):
+    return {
+        topic for topic in ('退款', '工单')
+        if re.search(r'(?:先|暂时|暂且)(?:不|别)(?:聊|管|查|问|说|处理).{0,4}'+topic, message)
+        or re.search(topic+r'.{0,3}(?:先|暂时|暂且)(?:不|别)(?:聊|管|查|问|说|处理)', message)
+    }
+
+
+def charge_total_question(message):
+    return bool(re.search(r'一共|总共|合计|总额|加起来', message)
+                and re.search(r'扣费|扣了|总额|多少钱|金额', message))
+
+
 def account_history_queries(message, known_facts):
     tasks=[]
+    deferred = deferred_topics(message)
     for subject,tool,field,prefix in [('退款','list_refunds','refund_id','R'),('工单','list_tickets','ticket_id','T')]:
-        if subject not in message or re.search(r'(?<![A-Za-z0-9_-])'+prefix+r'(?:\d+|-[A-Za-z0-9_-]+)',message): continue
+        if subject in deferred or subject not in message or re.search(r'(?<![A-Za-z0-9_-])'+prefix+r'(?:\d+|-[A-Za-z0-9_-]+)',message): continue
         if re.search(r'(?:不要|别|不用).{0,5}(?:查|列出|统计)|[“”「」"]',message): continue
-        aggregate=bool(re.search(r'几个|多少|哪些|全部|所有|列表|历史|申请过',message))
+        aggregate=bool(re.search(r'几个|多少[笔条张个]|哪些|全部|所有|列表|历史|申请过',message))
         if subject=='退款' and re.search(r'(?<![A-Za-z0-9_-])C\d+(?![A-Za-z0-9_-])',message) and not aggregate: continue
         query=bool(re.search(r'查|状态|进度|什么情况|申请的|申请过',message))
         new_request=bool(re.search(r'帮我申请|我要申请|申请一|创建|准备|先整理|(?:请|帮我).{0,4}(?:建|建立).{0,3}工单|(?:我想|我要|帮我|请).{0,8}(?:找人工|转人工|人工核查)',message))

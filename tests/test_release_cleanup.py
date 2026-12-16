@@ -69,3 +69,31 @@ class ReleaseCleanupTests(unittest.TestCase):
         self.assertIn('不占用详细分析报告次数', result['reply'])
         self.assertNotIn('套餐比较', result['reply'])
         self.assertNotIn('没有个人记账流水', result['reply'])
+
+
+    def test_deferred_ticket_and_refund_history_do_not_override_charge_amounts(self):
+        client = PlannedClient([{'tool': 'list_tickets', 'record_id': ''},
+                                {'tool': 'list_refunds', 'record_id': ''}], [])
+        result = self.agent(client).respond(
+            self.session, '工单先不聊了，退款也先不管。C001 和 C002 分别扣了多少钱？')
+        self.assertIn('C001 扣了 29 元', result['reply'])
+        self.assertIn('C002 扣了 29 元', result['reply'])
+        tools = [call['request']['tool'] for call in result['tool_calls'] if 'request' in call]
+        self.assertNotIn('list_tickets', tools)
+        self.assertNotIn('list_refunds', tools)
+
+    def test_charge_total_uses_integer_cents(self):
+        from app.service_replies import query_reply
+        result = query_reply({'request': {'tool': 'list_charges'}, 'result': {'ok': True, 'data': {'charges': [
+            {'charge_id': 'C001', 'amount_fen': 2999},
+            {'charge_id': 'C002', 'amount_fen': 2902},
+            {'charge_id': 'C003', 'amount_fen': 500},
+        ]}}}, 'C001 和 C002 合计多少钱？')
+        self.assertEqual(result, '59.01 元。')
+
+    def test_cents_cannot_be_reused_as_yuan_by_reply_model(self):
+        from app.presentation import assess_reply
+        call = {'request': {'tool': 'list_charges'}, 'result': {'ok': True, 'data': {
+            'charges': [{'charge_id': 'C002', 'amount_fen': 2900}],
+        }}}
+        self.assertFalse(assess_reply('C002 扣了 2900 元。', 'C002 扣了 29 元。', [call])['accepted'])
