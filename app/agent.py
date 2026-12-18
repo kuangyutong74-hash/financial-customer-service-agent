@@ -23,7 +23,7 @@ from app.query_guards import refund_condition_question, refund_question_targets
 from app.query_guards import membership_information_queries
 from app.service_replies import refund_conversation_reply
 from app.presentation import assess_reply, reply_observations
-from app.service_replies import compact_verified_reply, focused_report_reply, registered_period_question
+from app.service_replies import compact_verified_reply, focused_report_reply, registered_period_question, requested_plan_features
 from app.query_guards import handoff_record_question
 from app.query_guards import opening_source_question
 from app.query_guards import refund_progress_question, deferred_topics, charge_total_question, current_plan_question
@@ -285,6 +285,11 @@ class CustomerServiceAgent:
         if needs_summary_data(message) and explicit_summary_data(message): summary_intent='actual_data'
         elif summary_intent=='none' and summary_consultation(message): summary_intent='feature_question'
         session['summary_intent']=summary_intent
+        if ('generate_report' in unsupported and requested_plan_features(message)
+                and not re.search(r'生成|制作|出具|做.{0,6}报告', message)):
+            unsupported = [item for item in unsupported if item != 'generate_report']
+            if not any(task['tool'] == 'get_entitlements' for task in tasks):
+                tasks.append({'tool': 'get_entitlements', 'record_id': ''})
         if registered_period_question(message):
             if not any(task['tool']=='get_entitlements' for task in tasks):
                 tasks.append({'tool':'get_entitlements','record_id':''})
@@ -351,6 +356,11 @@ class CustomerServiceAgent:
             decision = {**decision, 'action': 'refund', 'charge_id': targets[0]}
             metadata[-1]['validated_decision'] = copy.deepcopy(decision)
         tasks = list(tasks)
+        if (re.search(r'额度|次数|几次|这[一二两三]?次', message)
+                and re.search(r'清零|刷新|重置|补满|补上|恢复|重新.{0,4}(?:给|发)|自动.{0,4}(?:给|发)', message)
+                and not decision['explicit_request']
+                and not any(task['tool'] == 'get_entitlements' for task in tasks)):
+            tasks.append({'tool': 'get_entitlements', 'record_id': ''})
         if session['entitlement_fields'] and not any(task['tool'] == 'get_entitlements' for task in tasks):
             tasks.append({'tool': 'get_entitlements', 'record_id': ''})
         if handoff_record_question(message):
@@ -866,7 +876,7 @@ class CustomerServiceAgent:
                 scope_replies = (['账本通查不到银行卡余额，请在发卡银行的 App 里查看。']
                                  if balance_only_limit else [SCOPE_LIMITS[item] for item in limits])
                 reply = '\n\n'.join(filter(None, [reply, *scope_replies]))
-        focused_report = (focused_report_reply(calls, session['messages'][-1]['content'],session.get('scope_limits',[]),session.get('summary_intent'))
+        focused_report = (focused_report_reply(calls, latest,session.get('scope_limits',[]),session.get('summary_intent'))
                           if session.get('messages') and not error_code and ui_action is None and session.get('current_intent')!='handoff_preview' else None)
         if (ui_action is None and not error_code and session.get('summary_intent')=='feature_question'
                 and not session.get('scope_limits') and summary_consultation(latest)

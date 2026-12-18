@@ -71,6 +71,8 @@ def query_entitlements(actor_id, db_path=None, current_time=None):
         "features": effective_plan["features"], "report_quota": quota,
         "reports_used": used, "reports_remaining": max(0, quota - used),
         "recorded_period_reports_used": row["reports_used"],
+        "recorded_period_report_quota": stored_plan["report_quota"],
+        "recorded_period_reports_remaining": max(0, stored_plan["report_quota"] - row["reports_used"]),
         "next_reset_at": row["period_end"] if active and quota else None,
         "renewal_required_for_next_quota": True,
         "checked_at": moment.isoformat(),

@@ -29,16 +29,19 @@ CSS = """<style>
 html, body, [data-testid="stApp"] {font-family:'Segoe UI','Microsoft YaHei',sans-serif; color:var(--service-ink);}
 h1, h2, h3, p, label, input, textarea, button {font-family:'Segoe UI','Microsoft YaHei UI','Microsoft YaHei',sans-serif !important;}
 [data-testid="stAppViewContainer"] {background:var(--service-canvas);}
-[data-testid="stMainBlockContainer"] {max-width:1680px; padding:2rem 1.5rem 3rem;}
+[data-testid="stHeader"] {height:2.5rem; min-height:2.5rem;}
+[data-testid="stToolbar"] {height:2.5rem; min-height:2.5rem; align-items:center;}
+[data-testid="stMainBlockContainer"] {max-width:1680px; padding:3rem 1.5rem 3rem;}
 [data-testid="stSidebar"] {background:#fff; border-right:1px solid var(--service-line);}
-[data-testid="stSidebar"] > div:first-child {padding-top:1.5rem;}
+[data-testid="stSidebar"] > div:first-child {padding-top:0.75rem;}
 [data-testid="stSidebar"] h2 {font-size:1.5rem; padding-top:0;}
 h1 {font-size:1.9rem !important; font-weight:650 !important; letter-spacing:-.025em; padding-top:0 !important; text-wrap:balance;}
 h3 {font-size:1.12rem !important; font-weight:650 !important; padding-top:0 !important;}
 [data-testid="stMarkdownContainer"] p {line-height:1.75; overflow-wrap:anywhere;}
 [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {color:var(--service-muted);}
 .st-key-conversation_panel, .st-key-account_panel, .st-key-service_records {background:#fff; border:1px solid var(--service-line); border-radius:14px; padding:1.25rem;}
-.st-key-chat_history {min-width:0;}
+.conversation-intro {margin:-0.5rem 0 0; font-size:0.8rem; line-height:1.4; color:var(--service-muted);}
+.st-key-chat_history {min-width:0; overscroll-behavior-y:contain; scrollbar-width:thin; scrollbar-color:#a9bfb3 transparent;}
 @media(min-width:901px) {
     [data-testid="stColumn"]:has(.st-key-account_sidebar) {
         position:sticky; top:4rem; align-self:flex-start;
@@ -67,7 +70,7 @@ h3 {font-size:1.12rem !important; font-weight:650 !important; padding-top:0 !imp
 ::selection {background:#cde6d8; color:#163e2d;}
 textarea {caret-color:var(--service-green);}
 a {text-underline-offset:3px;}
-@media(max-width:900px) {[data-testid="stMainBlockContainer"] {padding:4.5rem 1rem 2rem;} [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-account_sidebar) {flex-direction:column;} [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-account_sidebar) > [data-testid="stColumn"] {width:100% !important; flex:1 1 100% !important;} h1 {font-size:1.5rem !important;}}
+@media(max-width:900px) {[data-testid="stMainBlockContainer"] {padding:3rem 1rem 2rem;} [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-account_sidebar) {flex-direction:column;} [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-account_sidebar) > [data-testid="stColumn"] {width:100% !important; flex:1 1 100% !important;} h1 {font-size:1.5rem !important;}}
 @media(max-width:600px) {.welcome {padding:24px 0 16px;} .welcome h2 {font-size:1.25rem;} .st-key-chat_history [data-testid="stHorizontalBlock"], .st-key-account_panel [data-testid="stHorizontalBlock"] {flex-wrap:nowrap;} .st-key-chat_history [data-testid="stColumn"], .st-key-account_panel [data-testid="stColumn"] {min-width:0; width:auto !important; flex:1 1 0 !important;} .st-key-chat_history button p {font-size:14px;}}
 @media(prefers-reduced-motion:reduce) {[data-testid="stButton"] button {transition:none;}}
 </style>"""
@@ -212,9 +215,9 @@ def main():
     quick_message = None
     with conversation, st.container(border=False, key="conversation_panel"):
         st.subheader("与客服对话", anchor=False)
-        st.caption("咨询、查询和办理都可以从这里开始。")
+        st.markdown('<div class="conversation-intro">咨询、查询和办理都可以从这里开始。</div>', unsafe_allow_html=True)
         # 有内容时随消息自然展开，避免长回复与确认卡困在局部滚动框中。
-        with st.container(height="content" if st.session_state["turns"] else 430, border=False, key="chat_history"):
+        with st.container(height=430, border=False, key="chat_history"):
             if not st.session_state["turns"]:
                 st.markdown('''<div class="welcome"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M39 22c0 9-7 15-16 15h-6l-8 6v-12a16 16 0 0 1-3-9C6 13 13 7 23 7s16 6 16 15Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 19h14m-14 7h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><h2>今天有什么可以帮你？</h2><p>可以先问规则、查记录，再决定是否办理。</p></div>''', unsafe_allow_html=True)
                 first, second = st.columns(2)
@@ -274,7 +277,7 @@ def main():
                         persist_current(db_path)
                         st.rerun()
 
-        response_status = st.empty()
+            response_status = st.empty()
         message = st.chat_input("请描述您的问题，按 Enter 发送", max_chars=3000, key="customer_message_"+session['session_id'])
         message = message or quick_message
         if message:

@@ -3,6 +3,7 @@ import re
 import json
 from datetime import datetime
 from decimal import Decimal
+from app.membership import load_plans
 from app.query_guards import refund_progress_question, summary_consultation, charge_detail_targets, charge_total_question
 
 
@@ -24,6 +25,16 @@ def existing_refund_reply(data):
             + statuses.get(data['status'],'状态需要进一步核实') + '，不能重复申请。')
 
 
+def requested_plan_features(question):
+    catalog_features = dict.fromkeys(feature for plan in load_plans() for feature in plan['features'])
+    feature_aliases = {'账单导出': ('导出账单',)}
+    requested_features = [
+        feature for feature in catalog_features
+        if any(name in question for name in (feature, *feature_aliases.get(feature, ())))
+    ]
+    return requested_features
+
+
 def registered_period_question(question):
     """已登记周期的生效咨询，不承接实际办理请求。"""
     return bool(re.search(r'周期|登记|记录|开始时间|一月一[号日]|1月1[号日]', question)
@@ -34,26 +45,71 @@ def registered_period_question(question):
 def focused_report_reply(calls, question, limits,summary_intent=None):
     """报告单一话题的能力边界与额度；混合业务仍走逐项覆盖。"""
     ent=next((c['result']['data'] for c in reversed(calls) if c.get('request',{}).get('tool')=='get_entitlements' and c.get('result',{}).get('ok')),None)
-    if (ent and ent['period_status']=='future' and not limits and registered_period_question(question)
+    asks_quota_reset = (
+        re.search(r'额度|次数|几次|这[一二两三]?次', question)
+        and re.search(r'清零|刷新|重置|补满|补上|恢复|重新.{0,4}(?:给|发)|自动.{0,4}(?:给|发)', question)
+    )
+    if ent and asks_quota_reset and not limits and all(
+        call.get('request', {}).get('tool') in ('get_entitlements', 'get_membership', 'list_plans', 'search_policy')
+        for call in calls
+    ):
+        reply = '只要仍在同一会员周期内，额度就不会因为换了一天或跨月而清零或补满。'
+        if ent['period_status'] == 'active':
+            reply += '本期到 ' + readable_time(ent['period_end']) + f" 结束，目前还剩 {ent['reports_remaining']} 次。"
+        return reply + '新周期生效后，才适用该周期对应的报告额度。'
+    if (ent and ent['period_status'] == 'future' and not limits
+            and re.search(r'额度|次数|几次|[0-9]+\s*次|[一两]次', question)
+            and re.search(r'生效|开始|下期|下一期|未来|提前', question)
+            and (not re.search(r'扣费|扣钱|扣.{0,6}钱|收费|付款|付.{0,8}(?:费|钱)', question) or re.search(r'额度|报告', question))
+            and 'recorded_period_reports_remaining' in ent
+            and all(call.get('request', {}).get('tool') in ('get_entitlements', 'get_membership', 'list_plans', 'search_policy') for call in calls)):
+        start = readable_time(ent['period_start'])
+        return (
+            f"现在生效的是{ent['effective_plan_name']}，详细报告剩余 {ent['reports_remaining']} 次。"
+            f"已登记的{ent['plan_name']}周期从 {start} 开始。"
+            f"按目前的登记记录，该周期额度为 {ent['recorded_period_report_quota']} 次，"
+            f"预置用量为 {ent['recorded_period_reports_used']} 次，生效后可用 {ent['recorded_period_reports_remaining']} 次。"
+            "这些额度在该周期开始前不可使用。"
+            + ("已登记周期的生效本身不会触发扣费。"
+               if re.search(r'扣费|扣钱|扣.{0,6}钱|收费|付款|付.{0,8}(?:费|钱)', question) else "")
+        )
+    if (ent and ent['period_status']=='future' and not limits and (registered_period_question(question)
+            or (re.search(r'开始|生效', question) and re.search(r'扣.{0,6}(?:钱|费)|付.{0,8}(?:费|钱)|收费', question)))
             and all(c.get('request',{}).get('tool') in ('get_entitlements','get_membership','list_plans','search_policy') for c in calls)):
         return ('已登记权益会按时间生效，不会因此自动扣钱。只要这条记录不变，从 '+readable_time(ent['period_start'])+' 起，到 '+readable_time(ent['period_end'])
                 +' 前，查询会按记录生效为'+ent['plan_name']+'权益；这不依赖自动续费开关，也不会触发扣费。'
                 +'目前周期尚未开始，仍是'+ent['effective_plan_name']+'权益。\n\n'
                 +'已登记周期是按时间计算已有权益；自动续费是另行扣费并续接新周期。当前自动续费'
                 +('开启' if ent['auto_renew'] else '关闭')+'，本演示系统不会执行自动扣费或创建新的会员周期。')
-    if any(c.get('request',{}).get('tool') not in ('get_entitlements','list_plans','search_policy') for c in calls):
+    if any(c.get('request',{}).get('tool') not in ('get_entitlements','get_membership','list_plans','search_policy') for c in calls):
         return None
     ent=next((c['result']['data'] for c in reversed(calls) if c.get('request',{}).get('tool')=='get_entitlements' and c.get('result',{}).get('ok')),None)
+    if (ent and ent['period_status'] == 'expired'
+            and re.search(r'额度|次数|[一二两三四五六七八九十0-9]+次', question)
+            and re.search(r'还给|返还|恢复|补回', question)
+            and not re.search(r'帮我|替我|为我|请.{0,4}(?:办理|提交)', question)):
+        end = readable_time(ent['period_end'])
+        return f"旧周期在 {end} 结束，剩余报告额度随周期失效。跨月不会返还旧额度，目前可用 {ent['reports_remaining']} 次。"
     if set(limits)=={'renew_membership'} and ent:
         return ('当前系统不能实际续期或恢复付费会员，用户同意也不会直接扣费或开通。你当前生效的是'+ent['effective_plan_name']+'。'
                 + ('原'+ent['plan_name']+'周期已结束。' if ent['period_status']=='expired' else '')+'这次没有改变会员状态。')
     if set(limits)-{'generate_report'}:
         return None
-    if (not limits and ent and '家庭账本' in question and re.search(r'月度收支|每月收支|收支汇总',question)
-            and not re.search(r'预算|导出|比较|对比|升级|价格',question)):
-        family=('家庭账本在当前权益内，可以使用。' if '家庭账本' in ent['features'] else '当前权益不包含家庭账本，暂不可用。')
-        summary=('月度收支汇总仍可用，不占用详细分析报告次数。' if '月度收支汇总' in ent['features'] else '当前权益未包含月度收支汇总。')
-        return '你当前生效的是'+ent['effective_plan_name']+'。'+family+summary
+    if not limits and ent and not re.search(r'比较|对比|升级|价格', question):
+        requested_features = requested_plan_features(question)
+        asks_renewal = bool(re.search(r'续费', question) and re.search(r'状态|开没开|开着|开启|关闭', question))
+        if len(requested_features) > 1 or (requested_features and asks_renewal):
+            answers = [
+                f"{feature}：当前可以使用。" if feature in ent['features'] else f"{feature}：当前权益不包含。"
+                for feature in requested_features
+            ]
+            if '月度收支汇总' in requested_features and '月度收支汇总' in ent['features']:
+                answers.append('月度收支汇总不占用详细分析报告次数。')
+            if re.search(r'报告.*(?:剩|额度|次数)', question):
+                answers.append(f"本期详细报告剩余 {ent['reports_remaining']} 次。")
+            if asks_renewal:
+                answers.append('自动续费已' + ('开启' if ent['auto_renew'] else '关闭') + '。')
+            return '你当前生效的是' + ent['effective_plan_name'] + '。' + ''.join(answers)
     summary_quota=bool(re.search(r'收支|汇总',question) and re.search(r'扣.{0,8}(?:次数|额度)|占用|消耗',question))
     if summary_quota and ent and '月度收支汇总' in ent.get('features',[]):
         return '不会，月度收支汇总不占用详细分析报告额度。'+f"你的详细报告当前剩余 {ent['reports_remaining']} 次。"
@@ -80,7 +136,7 @@ def compact_verified_reply(calls, question):
             elif data['period_status']=='future':
                 text='登记的会员周期尚未开始，目前按基础版权益使用。'
             else:
-                text='登记的会员周期已结束，目前按基础版权益使用。'
+                text='登记的会员周期于 '+readable_time(data['period_end'])+' 结束，目前按基础版权益使用。'
             text+=f" 详细报告当前剩余 {data['reports_remaining']} 次。"
         else:
             text=query_reply(call,question)
@@ -277,7 +333,9 @@ def query_reply(call, message='', saved_details=False, entitlement_fields=()):
             facts = {
                 'plan': f"你当前是{data['effective_plan_name']}。",
                 'family_ledger': '当前权益包含家庭账本。' if '家庭账本' in data['features'] else '当前权益不包含家庭账本。',
-                'report_quota': f"本期详细报告已用 {data['reports_used']} 次，剩余 {data['reports_remaining']} 次。",
+                'report_quota': (f"本期详细报告剩余 {data['reports_remaining']} 次。"
+                                 if re.search(r'只(?:说|答|告诉)', user_message) and not re.search(r'已用|用[了过]|总额度', user_message)
+                                 else f"本期详细报告已用 {data['reports_used']} 次，剩余 {data['reports_remaining']} 次。"),
                 'cycle': f"登记周期为 {data['period_start']} 至 {data['period_end']}，不含结束时刻。",
                 'renewal': '自动续费已开启。' if data['auto_renew'] else '自动续费已关闭。',
             }

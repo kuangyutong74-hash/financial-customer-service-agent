@@ -119,7 +119,7 @@ class DeepSeekClient:
     def compose_reply(self, evidence):
         from app.reply_style import CUSTOMER_REPLY_PROMPT
         return self.complete([
-            {'role':'system', 'content':CUSTOMER_REPLY_PROMPT},
+            {'role':'system', 'content':CUSTOMER_REPLY_PROMPT + '\n回答用户提出的每一项。说明历史周期何时结束时，直接用证据中的结束时刻，说明该时刻不计入本期。新周期额度以实际生效的周期为准。'},
             {'role':'user', 'content':json.dumps(evidence, ensure_ascii=False)},
         ], [])
 

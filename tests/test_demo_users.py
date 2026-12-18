@@ -18,14 +18,14 @@ class DemoUserTests(unittest.TestCase):
     def test_additive_and_repeat_does_not_reset_existing_records(self):
         before=self.snapshot()
         result=add_demo_users(self.db)
-        self.assertEqual(5,len(result['inserted']))
+        self.assertEqual({f'U{number}' for number in range(101, 113)}, set(result['inserted']))
         self.assertTrue(result['backup'])
         after=self.snapshot()
         for table in before:
             if table in ('users','memberships'):
                 self.assertTrue(set(before[table]).issubset(set(after[table])))
             else: self.assertEqual(before[table],after[table])
-        self.assertEqual(5,len(add_demo_users(self.db)['preserved']))
+        self.assertCountEqual(result['inserted'], add_demo_users(self.db)['preserved'])
         self.assertEqual(after,self.snapshot())
         self.assertIn('U105',[u['user_id'] for u in demo_users(self.db)])
 

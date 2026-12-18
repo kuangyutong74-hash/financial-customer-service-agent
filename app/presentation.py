@@ -110,6 +110,20 @@ def assess_reply(candidate, factual_draft, calls, question=''):
             return reject('unsupported_activation_capability')
     if re.search(r'(?:平台|页面|入口|菜单|应用).{0,12}(?:自行|自己|点击|操作).{0,10}生成|(?:自行|自己).{0,8}生成.{0,5}报告',candidate):
         return reject('unsupported_report_channel')
+    # A known period boundary does not establish a future reset event.
+    for sentence in re.split(r'[。！？；;\n]', candidate):
+        if (re.search(r'额度|次数', sentence)
+                and re.search(r'\d{4}-\d{1,2}-\d{1,2}|\d+\s*[年月日号]|月底|到期|下[一个]*周期开始', sentence)
+                and re.search(r'重置|清零|补满|刷新', sentence)
+                and not re.search(r'不会|不能|不一定|不等于|不代表|无需|是否', sentence)):
+            return reject('unverified_quota_reset')
+        if re.search(r'家庭账本.{0,18}(?:没有次数限制|不限次数|无限次)', sentence):
+            return reject('unverified_feature_limit')
+        if re.search(r'最近一笔.{0,12}(?:扣费|会员记录|付款|支付)', sentence) and not any(
+            call.get('request', {}).get('tool') == 'list_charges' and call.get('result', {}).get('ok')
+            for call in calls
+        ):
+            return reject('unverified_latest_charge')
     evidence = factual_draft + json.dumps(reply_observations(calls), ensure_ascii=False)
     identifiers = r'(?<![A-Za-z0-9_-])[CRTMU](?:\d+|-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)(?![A-Za-z0-9_-])'
     if set(re.findall(identifiers, candidate)) - set(re.findall(identifiers, evidence)):
