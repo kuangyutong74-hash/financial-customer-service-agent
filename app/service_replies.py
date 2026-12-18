@@ -27,7 +27,7 @@ def existing_refund_reply(data):
 
 def requested_plan_features(question):
     catalog_features = dict.fromkeys(feature for plan in load_plans() for feature in plan['features'])
-    feature_aliases = {'账单导出': ('导出账单',)}
+    feature_aliases = {'账单导出': ('导出账单', '导出')}
     requested_features = [
         feature for feature in catalog_features
         if any(name in question for name in (feature, *feature_aliases.get(feature, ())))
@@ -45,8 +45,36 @@ def registered_period_question(question):
 def focused_report_reply(calls, question, limits,summary_intent=None):
     """报告单一话题的能力边界与额度；混合业务仍走逐项覆盖。"""
     ent=next((c['result']['data'] for c in reversed(calls) if c.get('request',{}).get('tool')=='get_entitlements' and c.get('result',{}).get('ok')),None)
+    if (ent and ent['period_status'] == 'expired' and not limits
+            and re.search(r'以前|之前|历史|上期|那期|旧周期', question)
+            and re.search(r'什么时候|何时|哪天|具体时间', question)
+            and re.search(r'结束|到期', question)
+            and all(call.get('request', {}).get('tool') in ('get_entitlements', 'get_membership', 'list_plans', 'search_policy') for call in calls)):
+        return (
+            f"已登记的{ent['plan_name']}周期在 {readable_time(ent['period_end'])} 结束，"
+            f"结束时刻不计入该周期。你现在生效的是{ent['effective_plan_name']}。"
+        )
+    if (ent and ent['period_status'] == 'expired' and not limits
+            and re.search(r'历史|旧周期|旧套餐|上期|那期|一档的周期', question)
+            and all(call.get('request', {}).get('tool') in ('get_entitlements', 'get_membership', 'list_plans', 'search_policy') for call in calls)):
+        end = readable_time(ent['period_end'])
+        if re.search(r'哪(?:一|个)?档|什么套餐', question):
+            return f"那段登记周期属于{ent['plan_name']}，在 {end} 结束。"
+        features = requested_plan_features(question)
+        answers = []
+        if re.search(r'额度|报告|次数', question) and re.search(r'剩|未用|没用完', question):
+            answers.append(f"旧周期在 {end} 结束，剩余额度已失效。目前报告可用 {ent['reports_remaining']} 次。")
+        if features and (answers or re.search(r'零点|0点|结束时刻|到期', question)):
+            answers.append('旧套餐的权益在结束时刻失效。')
+            answers.extend(
+                f"{feature}可按当前权益使用。" if feature in ent['features']
+                else f"当前权益不包含{feature}。"
+                for feature in features
+            )
+        if answers:
+            return ''.join(answers)
     asks_quota_reset = (
-        re.search(r'额度|次数|几次|这[一二两三]?次', question)
+        re.search(r'额度|报告|次数|几次|[这那]?[一二两三四五六七八九十0-9]+次', question)
         and re.search(r'清零|刷新|重置|补满|补上|恢复|重新.{0,4}(?:给|发)|自动.{0,4}(?:给|发)', question)
     )
     if ent and asks_quota_reset and not limits and all(
@@ -56,6 +84,30 @@ def focused_report_reply(calls, question, limits,summary_intent=None):
         reply = '只要仍在同一会员周期内，额度就不会因为换了一天或跨月而清零或补满。'
         if ent['period_status'] == 'active':
             reply += '本期到 ' + readable_time(ent['period_end']) + f" 结束，目前还剩 {ent['reports_remaining']} 次。"
+        features = requested_plan_features(question)
+        if features:
+            date_match = re.search(r'(?:(\d{4})\s*年\s*)?(\d{1,2})\s*月\s*(\d{1,2})\s*[日号]', question)
+            if date_match and ent.get('checked_at'):
+                checked = datetime.fromisoformat(ent['checked_at'])
+                year, month, day = date_match.groups()
+                start, end = (datetime.fromisoformat(ent[field]) for field in ('period_start', 'period_end'))
+                try:
+                    target = checked.replace(year=int(year or checked.year), month=int(month), day=int(day),
+                                             hour=0, minute=0, second=0, microsecond=0)
+                    if not year and target.date() < checked.date():
+                        target = target.replace(year=target.year + 1)
+                except ValueError:
+                    return None
+                if not start <= target < end:
+                    return reply + '所问日期不在本期内，届时的权益和额度要按实际生效的套餐查询。'
+                reply += f'{target.month} 月 {target.day} 日零点仍在同一会员周期内，适用本期权益。'
+            else:
+                reply += '如果所问日期仍在本期内，当日适用本期权益。'
+
+            reply += ''.join(
+                f"{feature}可以使用。" if feature in ent['features'] else f"本期权益不包含{feature}。"
+                for feature in features
+            )
         return reply + '新周期生效后，才适用该周期对应的报告额度。'
     if (ent and ent['period_status'] == 'future' and not limits
             and re.search(r'额度|次数|几次|[0-9]+\s*次|[一两]次', question)
@@ -98,6 +150,15 @@ def focused_report_reply(calls, question, limits,summary_intent=None):
     if not limits and ent and not re.search(r'比较|对比|升级|价格', question):
         requested_features = requested_plan_features(question)
         asks_renewal = bool(re.search(r'续费', question) and re.search(r'状态|开没开|开着|开启|关闭', question))
+        if (requested_features and re.search(r'结束后|到期后', question)
+                and re.search(r'没有.{0,6}新周期|没有.{0,6}续期|没有.{0,6}新.{0,4}会员周期', question)
+                and not asks_renewal and not re.search(r'报告.{0,8}(?:剩|额度|次数)', question)):
+            basic = next(plan for plan in load_plans() if plan['plan_id'] == 'basic')
+            answers = [
+                f"{feature}可以使用。" if feature in basic['features'] else f"基础版权益不包含{feature}。"
+                for feature in requested_features
+            ]
+            return '本期结束后如果没有新的有效周期，按基础版权益使用。' + ''.join(answers)
         if len(requested_features) > 1 or (requested_features and asks_renewal):
             answers = [
                 f"{feature}：当前可以使用。" if feature in ent['features'] else f"{feature}：当前权益不包含。"

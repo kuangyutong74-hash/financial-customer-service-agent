@@ -7,3 +7,4 @@ runtime/
 .venv/
 archive/
 handoff/*.zip
+streamlit*.log
