@@ -5,6 +5,15 @@ from app.query_guards import refund_question_targets
 from app.service_replies import readable_time
 
 
+def requests_separate_refund(message):
+    """独立退款办理交回业务路由；工单的退款诉求仍属于交接内容。"""
+    if re.search(r'工单|人工|核查|期望|希望|诉求|补充|写入|记入|记录|[“”「」"]', message):
+        return False
+    if re.search(r'不要|不用|别申请|不申请|先不|暂不', message):
+        return False
+    return bool(re.search(r'(?:申请|办理|提交).{0,10}退款|退款.{0,10}(?:申请|办理|提交)', message))
+
+
 def requests_handoff_draft(message):
     """识别明确的整理指令和承接准备；只负责进入提取，不授予提交权限。"""
     if re.search(r'不要整理|不用整理|无需整理|别整理|不必整理|[“”「」"]', message):

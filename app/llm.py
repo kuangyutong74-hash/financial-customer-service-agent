@@ -143,6 +143,7 @@ class DeepSeekClient:
     def draft_handoff(self, evidence):
         evidence={**evidence,'turn_classification_contract':'turn_kind只判断最后一句，不沿用上一轮。明确“帮我准备人工核查申请，我确认后再提交”属于prepare_request：现在准备确认卡、确认后才提交；这与“先整理给我看，别提交”的preview不同。问还缺什么属于ask_missing。issue_quote优先引用最新实质问题，例如为什么还没到账，不要沿用已改变的退款目标。outcome_quote不提取预览、准备、暂不提交等流程指令。'}
         fields={key:{'type':'string'} for key in ('target_quote','issue_quote','outcome_quote')}
+        evidence['business_switch_contract'] = '最后一句直接要求申请退款、关闭续费等独立业务时选new_topic，交回业务路由，不能把它当作工单期望结果。只有明确说把退款诉求补充到工单、希望人工协助退款时才保留在草稿流程。'
         fields['target_basis']={'type':'string','enum':['explicit_id','clock_time','relative_order','unspecified']}
         fields['turn_kind']={'type':'string','enum':['preview','ask_missing','correction','prepare_request','pause','new_topic','saved_record_query']}
         schema={'type':'function','function':{'name':'extract_handoff_draft','description':'从用户原话与真实账户记录整理只读交接草稿',

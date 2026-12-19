@@ -31,7 +31,7 @@ from app.query_guards import account_history_queries
 from app.query_guards import explicit_summary_data, summary_limitation_followup
 from app.account_records import list_account_records, list_reference
 from app.persona import CUSTOMER_PERSONA, SERVICE_CAPABILITIES
-from app.handoff_draft import validate_draft, render_draft, positive_ids, clock_targets, charge_summary, requests_handoff_draft
+from app.handoff_draft import validate_draft, render_draft, positive_ids, clock_targets, charge_summary, requests_handoff_draft, requests_separate_refund
 
 
 PROMPT_VERSION = "customer-service-v19-sourced-handoff-draft"
@@ -268,6 +268,8 @@ class CustomerServiceAgent:
                     raise ModelError("刚才这句话我没能准确理解，这次没有办理任何业务。请换个说法再试一次。") from None
                 route_messages.append({'role':'system', 'content':'上一轮结构化格式校验失败。请重新判断原始用户最后一句话，严格调用一次select_service_action；action必须取枚举值，explicit_request必须为布尔值，charge_id和reason必须为字符串，query_tasks和unsupported_actions必须为数组，不返回自然语言。'})
         metadata[-1]["decision"] = copy.deepcopy(decision)
+        if session.get('refund_followup') and re.fullmatch(r'\s*C\d+\s*[。.]?\s*', message):
+            decision.update(action='refund', explicit_request=True, charge_id=re.search(r'C\d+', message)[0])
         operation = decision.get('operation_status')
         if operation and not decision['explicit_request'] and not decision.get('query_tasks'):
             session['current_intent'] = 'query'
@@ -371,7 +373,8 @@ class CustomerServiceAgent:
                     if task not in tasks: tasks.append(task)
             decision={**decision,'action':'query','explicit_request':False}
         if (decision['explicit_request'] and decision['action'] in ('refund','cancel_renewal','handoff')
-                and hasattr(self.client,'review_preparation')):
+                and hasattr(self.client,'review_preparation')
+                and not (session.get('refund_followup') and re.fullmatch(r'\s*C\d+\s*[。.]?\s*', message))):
             proposed=decision['action']
             reviewed=self.client.review_preparation(session['messages'],proposed)
             mode=reviewed.get('mode')
@@ -611,6 +614,13 @@ class CustomerServiceAgent:
         if action == "cancel_renewal":
             return self._dispatch(session, "prepare_cancel_renewal", {}, calls)
         if action == "refund":
+            # 先核验能否申请，避免对已有有效退款的扣费继续收集新申请原因。
+            if target and not decision["reason"].strip():
+                eligibility = self._dispatch(session, 'check_refund_eligibility', {'charge_id': target}, calls)
+                session['query_plan'].append({'tool': 'check_refund_eligibility', 'record_id': target})
+                if not eligibility.get('ok'):
+                    session['current_intent'] = 'refund_eligibility'
+                    return {'reply': eligibility['message'], 'ui_action': None}
             if not target or not decision["reason"].strip():
                 session['current_intent'] = 'clarify'
                 return None  # 信息不足时仍通过正常工具对话查询或澄清，不猜测参数。
@@ -1038,7 +1048,19 @@ class CustomerServiceAgent:
             return self._finish(session,'没有唯一定位到列表中的记录，请选择刚才已展示的一条；本轮没有办理操作。',calls,refs,metadata,started)
         # 暂停的是话题，不是草稿的可达性；返回旧话题不应要求重说“人工/工单”。
         # 提取阶段会把真正的新话题交还正常路由，不会自动提交业务。
-        if not deferred_topics(message) and not handoff_record_question(message) and (((session.get('handoff_draft') or session.get('handoff_draft_active')) and hasattr(self.client,'draft_handoff')) or
+        refund_continuation = bool(session.get('refund_followup') and re.fullmatch(r'\s*C\d+\s*[。.]?\s*', message))
+        separate_refund = requests_separate_refund(message) or refund_continuation
+        session['refund_followup'] = separate_refund
+        if separate_refund:
+            session['handoff_draft_active'] = False
+            draft = session.get('handoff_draft') or {}
+            charge = draft.get('charge')
+            context = session.get('charge_query_context') or {}
+            if (not positive_ids(message) and charge and draft.get('actor_id') == session['actor_id']
+                    and context.get('actor_id') == session['actor_id']
+                    and any(row['charge_id'] == charge['charge_id'] for row in context.get('charges', []))):
+                session['known_facts']['charge_id'] = {'value': charge['charge_id'], 'source': 'tool', 'verified': True}
+        if not separate_refund and not deferred_topics(message) and not handoff_record_question(message) and (((session.get('handoff_draft') or session.get('handoff_draft_active')) and hasattr(self.client,'draft_handoff')) or
                 requests_handoff_draft(message)):
             draft_result=self._handoff_draft_turn(session,calls,refs,metadata,started)
             if draft_result is not None:
